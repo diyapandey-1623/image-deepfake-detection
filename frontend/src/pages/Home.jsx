@@ -67,11 +67,7 @@ export default function Home() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-chalk">
       {/* Hero Section */}
-      <div className="max-w-3xl mx-auto mb-12 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-chalk/10 border border-chalk/20 text-chalk font-mono text-xs font-semibold tracking-wide rounded-sm mb-4 shadow-[2px_2px_0px_#121214]">
-          <span className="w-2 h-2 rounded-full bg-violet" />
-          <span>Forensic Workspace · Single Portrait Analysis</span>
-        </div>
+      <div className="max-w-3xl mx-auto mb-10 sm:mb-12 text-center pt-2 sm:pt-4">
         <h1 className="text-3xl sm:text-5xl font-heading font-extrabold text-chalk tracking-tight mb-4">
           Forensic facial image verification
         </h1>

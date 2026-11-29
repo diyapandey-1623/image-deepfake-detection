@@ -77,12 +77,12 @@ const buildFade = (edgeFade) => {
 };
 
 const TextLoop = ({
-  text = 'DEEPFAKE DETECTION ✦ FACIAL FORENSICS ✦ VISION TRANSFORMER',
+  text = 'DEEPFAKE DETECTION / FACIAL FORENSICS / VISION TRANSFORMER',
   shape = 'line',
   path,
   speed = 90,
   direction = 'forward',
-  separator = '✦',
+  separator = '/',
   curviness = 0,
   tilt = 0,
   fontSize = 32,

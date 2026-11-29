@@ -263,7 +263,7 @@ def analyze_image(file: UploadFile = File(...)):
             # The primary face's prediction and heatmap come from a single forward pass
             primary = model.predict_with_heatmap(primary_target_image)
             faces_results.append(FaceDetectionResult(bbox=primary_bbox, fake_probability=primary["fake_probability"]))
-            for crop_img, bbox in face_crops_with_bbox[1:]:
+            for crop_img, bbox in face_crops_with_bbox[1:3]:
                 pred = model.predict(crop_img)
                 faces_results.append(FaceDetectionResult(bbox=bbox, fake_probability=pred["fake_probability"]))
         else:

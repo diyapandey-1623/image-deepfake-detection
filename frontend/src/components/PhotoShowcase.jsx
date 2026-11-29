@@ -81,14 +81,11 @@ export default function PhotoShowcase() {
       />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-9">
         {/* Centered Section Header */}
-        <div className="max-w-2xl mx-auto text-center">
-          <div className="inline-block px-3 py-1 bg-chalk/10 border border-chalk/20 text-chalk font-mono text-xs font-semibold tracking-wide rounded-sm mb-2.5">
-            Visual Inspection · Real vs. Synthetic
-          </div>
+        <div className="max-w-2xl mx-auto text-center pt-2 sm:pt-4">
           <h2 className="font-heading font-extrabold text-2xl sm:text-4xl tracking-tight text-chalk">
             Comparing authentic skin against synthetic patterns.
           </h2>
-          <p className="font-mono text-xs sm:text-sm text-chalk/80 mt-2.5 max-w-xl mx-auto leading-relaxed">
+          <p className="font-mono text-xs sm:text-sm text-chalk/80 mt-3 max-w-xl mx-auto leading-relaxed">
             Our Vision Transformer evaluates localized 224&times;224 patches across the face, while Grad-CAM visualizes which anatomical regions contributed most to the probability score.
           </p>
         </div>

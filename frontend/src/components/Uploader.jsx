@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Upload, AlertCircle } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 
 const MAX_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
@@ -111,21 +111,17 @@ export default function Uploader({ onFileSelect, disabled = false }) {
             fileInputRef.current?.click()
           }
         }}
-        className={`relative cursor-pointer border-2 border-dashed rounded-xl p-10 sm:p-12 text-center transition-colors bg-chalk/5 shadow-panel ${
+        className={`relative cursor-pointer border-2 border-dashed rounded-xl p-8 sm:p-10 text-center transition-colors bg-chalk/5 shadow-panel ${
           isDragOver
             ? 'border-violet bg-chalk/10 shadow-violet-glow'
             : 'border-chalk/25 hover:border-chalk/45 hover:bg-chalk/10'
         } ${disabled ? 'opacity-50 cursor-not-allowed' : ''} focus-ring`}
       >
         <div className="flex flex-col items-center justify-center max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-lg bg-violet/15 border border-violet/30 text-violet flex items-center justify-center mb-4 shadow-violet-glow">
-            <Upload className="w-6 h-6 stroke-[2]" />
-          </div>
-
-          <h3 className="font-heading font-bold text-lg sm:text-xl text-chalk mb-1.5">
+          <h3 className="font-heading font-bold text-lg sm:text-xl text-chalk mb-2">
             Drop image to inspect, or browse
           </h3>
-          <p className="text-sm text-chalk/80 mb-4 leading-relaxed font-mono">
+          <p className="text-sm text-chalk/80 mb-3 leading-relaxed font-mono">
             Upload a facial photo for multi-domain forensic verification.
           </p>
 

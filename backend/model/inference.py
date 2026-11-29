@@ -170,18 +170,29 @@ class BaseDeepfakeModel(ABC):
     ) -> Tuple[Optional[str], List[Dict[str, Any]], str]:
         from pytorch_grad_cam.utils.image import show_cam_on_image
 
-        h, w = grayscale_cam.shape
-        rgb_img = np.array(image.resize((w, h))).astype(np.float32) / 255.0
-        cam_image = show_cam_on_image(rgb_img, grayscale_cam, use_rgb=True)
+        try:
+            grayscale_cam = np.nan_to_num(grayscale_cam, nan=0.0, posinf=1.0, neginf=0.0)
+            grayscale_cam = np.clip(grayscale_cam, 0.0, 1.0)
+            h, w = grayscale_cam.shape
+            rgb_img = np.array(image.resize((w, h))).astype(np.float32) / 255.0
+            cam_image = show_cam_on_image(rgb_img, grayscale_cam, use_rgb=True)
 
-        success, buffer = cv2.imencode(".png", cv2.cvtColor(cam_image, cv2.COLOR_RGB2BGR))
-        heatmap_b64 = f"data:image/png;base64,{base64.b64encode(buffer).decode('utf-8')}" if success else None
+            success, buffer = cv2.imencode(".png", cv2.cvtColor(cam_image, cv2.COLOR_RGB2BGR))
+            heatmap_b64 = f"data:image/png;base64,{base64.b64encode(buffer).decode('utf-8')}" if success else None
+        except Exception as exc:
+            print(f"[Heatmap Render Error] {exc}")
+            heatmap_b64 = None
 
-        regional_influence, rationale = analyze_cam_regions(
-            grayscale_cam,
-            verdict=verdict,
-            fake_prob=fake_prob,
-        )
+        try:
+            regional_influence, rationale = analyze_cam_regions(
+                grayscale_cam,
+                verdict=verdict,
+                fake_prob=fake_prob,
+            )
+        except Exception as exc:
+            print(f"[Region Analysis Error] {exc}")
+            regional_influence, rationale = _estimated_regions(verdict, fake_prob)
+
         return heatmap_b64, regional_influence, rationale
 
 
@@ -226,9 +237,15 @@ class HuggingFaceModel(BaseDeepfakeModel):
             if os.path.isdir(local_model_dir):
                 print(f"[Model Loader] Loading pre-converted fp16 model from '{local_model_dir}'...")
                 self.processor = AutoImageProcessor.from_pretrained(local_model_dir)
-                self.model = AutoModelForImageClassification.from_pretrained(
-                    local_model_dir, torch_dtype=torch.float16, low_cpu_mem_usage=True,
-                ).to(self.device)
+                try:
+                    self.model = AutoModelForImageClassification.from_pretrained(
+                        local_model_dir, torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                        attn_implementation="eager",
+                    ).to(self.device)
+                except Exception:
+                    self.model = AutoModelForImageClassification.from_pretrained(
+                        local_model_dir, torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                    ).to(self.device)
             else:
                 print(f"[Model Loader] Loading Hugging Face model: '{model_id}' on {self.device}...")
                 try:
@@ -236,12 +253,19 @@ class HuggingFaceModel(BaseDeepfakeModel):
                     self.model = AutoModelForImageClassification.from_pretrained(
                         model_id, local_files_only=True,
                         torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                        attn_implementation="eager",
                     ).to(self.device)
                 except Exception:
                     self.processor = AutoImageProcessor.from_pretrained(model_id)
-                    self.model = AutoModelForImageClassification.from_pretrained(
-                        model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True,
-                    ).to(self.device)
+                    try:
+                        self.model = AutoModelForImageClassification.from_pretrained(
+                            model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                            attn_implementation="eager",
+                        ).to(self.device)
+                    except Exception:
+                        self.model = AutoModelForImageClassification.from_pretrained(
+                            model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                        ).to(self.device)
             self.model.eval()
             _compute_in_fp32(self.model)
             gc.collect()
@@ -270,40 +294,70 @@ class HuggingFaceModel(BaseDeepfakeModel):
             "model_name": self.model_name,
         }
 
+    def _vit_attention_cam(self, image: Image.Image) -> Tuple[np.ndarray, torch.Tensor]:
+        """Compute spatial attention heatmap and logits in a single fast, zero-backprop forward pass."""
+        if image.mode != "RGB":
+            image = image.convert("RGB")
+
+        inputs = self.processor(images=image, return_tensors="pt")
+        inputs = {k: v.to(self.device) for k, v in inputs.items()}
+
+        with torch.inference_mode():
+            outputs = self.model(**inputs, output_attentions=True)
+            logits = outputs.logits
+
+            cam = None
+            if hasattr(outputs, "attentions") and outputs.attentions and len(outputs.attentions) > 0:
+                try:
+                    # Average multi-head attention across top 2 layers for smooth, robust spatial focus
+                    if len(outputs.attentions) >= 2:
+                        attn_top = (outputs.attentions[-1][0] + outputs.attentions[-2][0]) / 2.0
+                    else:
+                        attn_top = outputs.attentions[-1][0]
+                    # Token 0 is [CLS]; tokens 1..196 are the 14x14 spatial patches
+                    cls_attn = attn_top[:, 0, 1:].mean(dim=0)
+                    attn_grid = cls_attn.reshape(14, 14).cpu().float().numpy()
+                    attn_grid = cv2.GaussianBlur(attn_grid, (3, 3), 0.8)
+
+                    denom = attn_grid.max() - attn_grid.min()
+                    if denom > 1e-8:
+                        attn_grid = (attn_grid - attn_grid.min()) / denom
+                    else:
+                        attn_grid = np.zeros_like(attn_grid)
+
+                    cam = cv2.resize(attn_grid, (224, 224), interpolation=cv2.INTER_CUBIC)
+                    cam = np.clip(np.nan_to_num(cam, nan=0.0), 0.0, 1.0)
+                except Exception as exc:
+                    print(f"[Attention CAM Warning] {exc}")
+                    cam = None
+
+            if cam is None:
+                cam = np.zeros((224, 224), dtype=np.float32)
+
+        del inputs
+        gc.collect()
+        return cam, logits
+
     def _grad_cam(self, image: Image.Image) -> Tuple[np.ndarray, torch.Tensor]:
-        """Return (grayscale_cam, logits) from one forward pass plus a partial backward pass."""
+        """Return (grayscale_cam, logits) safely. For ViTs, uses high-speed attention CAM; for CNNs, uses GradCAM."""
+        if hasattr(self.model, "vit"):
+            return self._vit_attention_cam(image)
+
         from pytorch_grad_cam import GradCAM
         from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
 
         input_tensor = self.processor(images=image, return_tensors="pt")["pixel_values"].to(self.device)
+        conv_layers = [m for m in self.model.modules() if isinstance(m, nn.Conv2d)]
+        if not conv_layers:
+            raise RuntimeError("Grad-CAM target layer unavailable.")
+        target_layers = [conv_layers[-1]]
+        cam_model = self.model
 
-        reshape_transform = None
-        if hasattr(self.model, "vit"):
-            def reshape_transform(tensor, height=14, width=14):
-                result = tensor[:, 1:, :].reshape(tensor.size(0), height, width, tensor.size(2)).float()
-                return result.transpose(2, 3).transpose(1, 2)
-
-            if hasattr(self.model.vit, "layers"):
-                target_layers = [self.model.vit.layers[-1].layernorm_before]
-            elif hasattr(self.model.vit, "encoder") and hasattr(self.model.vit.encoder, "layer"):
-                target_layers = [self.model.vit.encoder.layer[-1].layernorm_before]
-            else:
-                target_layers = [self.model.vit.layernorm]
-            cam_model = ViTWrapper(self.model)
-        else:
-            conv_layers = [m for m in self.model.modules() if isinstance(m, nn.Conv2d)]
-            if not conv_layers:
-                raise RuntimeError("Grad-CAM target layer unavailable.")
-            target_layers = [conv_layers[-1]]
-            cam_model = self.model
-
-        # Only the target layer needs grad: backward then stops there and no per-weight
-        # gradients are allocated, which keeps Grad-CAM within a 512MB instance.
         self.model.requires_grad_(False)
         for layer in target_layers:
             layer.requires_grad_(True)
         try:
-            with GradCAM(model=cam_model, target_layers=target_layers, reshape_transform=reshape_transform) as cam:
+            with GradCAM(model=cam_model, target_layers=target_layers) as cam:
                 grayscale_cam = cam(
                     input_tensor=input_tensor,
                     targets=[ClassifierOutputTarget(self.fake_label_id)],

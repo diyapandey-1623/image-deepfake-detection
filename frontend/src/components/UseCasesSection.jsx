@@ -93,8 +93,7 @@ export default function UseCasesSection() {
                   </p>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-chalk/10 text-[11px] font-mono text-chalk/60 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-violet" />
+                <div className="pt-4 mt-4 border-t border-chalk/10 text-[11px] font-mono text-chalk/60">
                   <span>Outputs statistical probability + visual explanation</span>
                 </div>
               </div>

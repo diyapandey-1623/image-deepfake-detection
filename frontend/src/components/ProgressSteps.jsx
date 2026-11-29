@@ -12,9 +12,9 @@ export default function ProgressSteps({ previewUrl, onCancel }) {
   const [currentStep, setCurrentStep] = useState(1)
 
   useEffect(() => {
-    const t1 = setTimeout(() => setCurrentStep(2), 650)
-    const t2 = setTimeout(() => setCurrentStep(3), 1300)
-    const t3 = setTimeout(() => setCurrentStep(4), 1950)
+    const t1 = setTimeout(() => setCurrentStep(2), 450)
+    const t2 = setTimeout(() => setCurrentStep(3), 900)
+    const t3 = setTimeout(() => setCurrentStep(4), 1350)
 
     return () => {
       clearTimeout(t1)

@@ -5,11 +5,11 @@ export default function TrustStrip() {
   return (
     <section className="bg-onyx py-2 sm:py-3 overflow-hidden select-none">
       <TextLoop
-        text="FAKE CHECK ✦ FACIAL FORENSICS ✦ FAKE CHECK ✦ VISION TRANSFORMER ✦ FAKE CHECK ✦ GRAD-CAM ✦ FAKE CHECK ✦ EXIF AUDIT"
+        text="FAKE CHECK / FACIAL FORENSICS / FAKE CHECK / VISION TRANSFORMER / FAKE CHECK / GRAD-CAM / FAKE CHECK / EXIF AUDIT"
         shape="line"
         speed={65}
         direction="forward"
-        separator="✦"
+        separator="/"
         curviness={0}
         tilt={0}
         fontSize={13}

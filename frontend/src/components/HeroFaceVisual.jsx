@@ -365,9 +365,8 @@ const HeroFaceVisual = forwardRef(function HeroFaceVisual(
               ref={(el) => {
                 chipIdleRefs.current[idx] = el
               }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-onyx/90 backdrop-blur-md border border-chalk/15 text-chalk font-mono text-[11px] font-medium shadow-panel whitespace-nowrap will-change-transform"
+              className="inline-flex items-center px-3 py-1.5 rounded-lg bg-onyx/90 backdrop-blur-md border border-chalk/15 text-chalk font-mono text-[11px] font-medium shadow-panel whitespace-nowrap will-change-transform"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-violet shrink-0" />
               <span>{chip.label}</span>
             </div>
           </div>
@@ -378,8 +377,7 @@ const HeroFaceVisual = forwardRef(function HeroFaceVisual(
       <div className="relative z-20 mt-2 flex items-center gap-2 font-mono text-xs text-chalk/80">
         <span className="uppercase tracking-wider text-chalk/70">Illustrative example</span>
         <span aria-hidden="true" className="text-chalk/35">·</span>
-        <span className="inline-flex items-center gap-1.5 text-chalk font-semibold tabular-nums">
-          <span className="w-1.5 h-1.5 rounded-full bg-violet shrink-0" />
+        <span className="inline-flex items-center text-chalk font-semibold tabular-nums">
           <span>
             Sample score <span ref={scoreValueRef}>0%</span>
           </span>

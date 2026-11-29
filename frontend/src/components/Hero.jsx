@@ -130,12 +130,7 @@ export default function Hero() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Column: Headline, Description, Liquid CTA & Capabilities */}
-          <div className="lg:col-span-6 space-y-6 sm:space-y-7">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-chalk/10 border border-chalk/20 text-chalk font-mono text-xs font-semibold tracking-wide rounded-sm shadow-[2px_2px_0px_#121214]">
-              <span className="w-2 h-2 rounded-full bg-violet" />
-              <span>Deepfake Detection · Vision Transformer Forensics</span>
-            </div>
-
+          <div className="lg:col-span-6 space-y-6 sm:space-y-8 pt-2 sm:pt-4">
             <h1 className="font-heading font-extrabold text-5xl sm:text-6xl lg:text-7xl tracking-tight leading-[0.98] text-chalk">
               <span className="block">
                 Faces can{' '}

@@ -52,19 +52,12 @@ export default function ReasonsList({ result }) {
               </h3>
             </div>
             {/* Color Legend */}
-            <div className="flex items-center gap-3 text-[11px] font-mono">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-chalk inline-block" />
-                <span className="text-chalk font-bold">Chalk: High</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-violet inline-block" />
-                <span className="text-violet font-bold">Violet: Moderate</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-chalk/40 inline-block" />
-                <span className="text-chalk/70">Muted: Low</span>
-              </span>
+            <div className="flex items-center gap-2.5 text-[11px] font-mono">
+              <span className="text-chalk font-bold">Chalk: High</span>
+              <span className="text-chalk/40">·</span>
+              <span className="text-violet font-bold">Violet: Moderate</span>
+              <span className="text-chalk/40">·</span>
+              <span className="text-chalk/70">Muted: Low</span>
             </div>
           </div>
 

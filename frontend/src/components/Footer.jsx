@@ -180,8 +180,7 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs lg:justify-end">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-chalk/10 border border-chalk/15 text-chalk">
-              <span className="w-2 h-2 rounded-full bg-violet shrink-0" />
+            <span className="inline-flex items-center px-3 py-1 rounded-lg bg-chalk/10 border border-chalk/15 text-chalk">
               <span>Local SQLite · No Third-Party Upload</span>
             </span>
           </div>
