@@ -41,8 +41,8 @@ git --version
 ## 2. Clone the repository
 
 ```bash
-git clone https://github.com/diyapandey-1623/image-deepfake-detection.git
-cd image-deepfake-detection
+git clone https://github.com/diyapandey-1623/image-deepfake-detection1.git
+cd image-deepfake-detection1
 ```
 
 ---

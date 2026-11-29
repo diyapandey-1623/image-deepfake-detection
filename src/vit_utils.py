@@ -18,7 +18,7 @@ from torch.utils.data import Dataset
 from src.class_config import CLASS_TO_IDX
 
 
-DEFAULT_HF_MODEL_ID = "vishvjeet1623/image-deepfake-detection"
+DEFAULT_HF_MODEL_ID = "dima806/deepfake_vs_real_image_detection"
 SUPPORTED_IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 
 
