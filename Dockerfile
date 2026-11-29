@@ -19,12 +19,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY backend/requirements.txt /app/backend/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r /app/backend/requirements.txt
+    pip install --no-cache-dir -r /app/backend/requirements.txt && \
+    apt-get purge -y --auto-remove build-essential && \
+    rm -rf /root/.cache
 
 COPY backend/ /app/backend/
 COPY src/ /app/src/
 COPY scripts/ /app/scripts/
 COPY --from=frontend-build /app/frontend/dist /app/frontend/dist
+
+# Minimize memory for 512MB Render free tier
+ENV MALLOC_ARENA_MAX=2
+ENV OMP_NUM_THREADS=1
+ENV MKL_NUM_THREADS=1
+ENV OPENBLAS_NUM_THREADS=1
+ENV TORCH_NUM_THREADS=1
 
 EXPOSE 8000
 

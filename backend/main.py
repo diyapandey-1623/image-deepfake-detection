@@ -86,6 +86,9 @@ async def lifespan(app: FastAPI):
     seed_everything(42)
 
     low_memory = os.environ.get("LOW_MEMORY_MODE", "").lower() in ("1", "true", "yes")
+    if low_memory:
+        import torch
+        torch.set_num_threads(1)
     print(f"[Startup] Backend={MODEL_BACKEND} | Model={MODEL_ID} | Device={DEVICE} | LowMem={low_memory}")
     init_db()
     if low_memory:
