@@ -1,0 +1,258 @@
+{
+  "phone_real": {
+    "group": "phone_real",
+    "count": 5,
+    "width_range": [
+      716,
+      1600
+    ],
+    "height_range": [
+      1013,
+      1600
+    ],
+    "mean_resolution": "1095x1402",
+    "aspect_ratio_range": [
+      0.448,
+      1.333
+    ],
+    "formats": [
+      "JPEG"
+    ],
+    "jpeg_quality_mean": 77.2,
+    "jpeg_quality_range": [
+      74,
+      90
+    ],
+    "size_kb_mean": 220.6,
+    "size_kb_range": [
+      115.8,
+      395.3
+    ],
+    "face_detected_count": 4,
+    "face_detected_pct": 80.0,
+    "face_area_pct_mean": 2.88,
+    "face_area_pct_range": [
+      0.43,
+      6.79
+    ],
+    "has_exif_count": 0,
+    "orientations": {
+      "1": 5
+    },
+    "hdr_or_filter_hints": [],
+    "per_file": [
+      {
+        "filename": "WhatsApp Image 2026-11-28 at 12.16.36 PM.jpeg",
+        "resolution": "1600x1200",
+        "aspect_ratio": 1.333,
+        "format": "JPEG",
+        "jpeg_quality": 74,
+        "size_kb": 115.8,
+        "face_detected": true,
+        "face_pct": 6.79,
+        "exif": {
+          "orientation": 1,
+          "has_exif": false,
+          "software": null,
+          "make": null,
+          "model": null,
+          "hdr_or_filter_hints": [],
+          "raw_info_keys": [
+            "jfif",
+            "jfif_density",
+            "jfif_unit",
+            "jfif_version",
+            "progression",
+            "progressive"
+          ],
+          "suspicious_flags": []
+        }
+      },
+      {
+        "filename": "WhatsApp Image 2026-11-28 at 12.16.37 PM (1).jpeg",
+        "resolution": "760x1013",
+        "aspect_ratio": 0.75,
+        "format": "JPEG",
+        "jpeg_quality": 90,
+        "size_kb": 395.3,
+        "face_detected": true,
+        "face_pct": 0.43,
+        "exif": {
+          "orientation": 1,
+          "has_exif": false,
+          "software": null,
+          "make": null,
+          "model": null,
+          "hdr_or_filter_hints": [],
+          "raw_info_keys": [],
+          "suspicious_flags": []
+        }
+      },
+      {
+        "filename": "WhatsApp Image 2026-11-28 at 12.16.37 PM.jpeg",
+        "resolution": "1200x1599",
+        "aspect_ratio": 0.75,
+        "format": "JPEG",
+        "jpeg_quality": 74,
+        "size_kb": 208.7,
+        "face_detected": true,
+        "face_pct": 2.51,
+        "exif": {
+          "orientation": 1,
+          "has_exif": false,
+          "software": null,
+          "make": null,
+          "model": null,
+          "hdr_or_filter_hints": [],
+          "raw_info_keys": [
+            "jfif",
+            "jfif_density",
+            "jfif_unit",
+            "jfif_version",
+            "progression",
+            "progressive"
+          ],
+          "suspicious_flags": []
+        }
+      },
+      {
+        "filename": "WhatsApp Image 2026-11-28 at 12.16.59 PM.jpeg",
+        "resolution": "1200x1600",
+        "aspect_ratio": 0.75,
+        "format": "JPEG",
+        "jpeg_quality": 74,
+        "size_kb": 249.3,
+        "face_detected": true,
+        "face_pct": 1.81,
+        "exif": {
+          "orientation": 1,
+          "has_exif": false,
+          "software": null,
+          "make": null,
+          "model": null,
+          "hdr_or_filter_hints": [],
+          "raw_info_keys": [
+            "jfif",
+            "jfif_density",
+            "jfif_unit",
+            "jfif_version",
+            "progression",
+            "progressive"
+          ],
+          "suspicious_flags": []
+        }
+      },
+      {
+        "filename": "WhatsApp Image 2026-11-28 at 12.20.35 PM.jpeg",
+        "resolution": "716x1600",
+        "aspect_ratio": 0.448,
+        "format": "JPEG",
+        "jpeg_quality": 74,
+        "size_kb": 133.9,
+        "face_detected": false,
+        "face_pct": 0.0,
+        "exif": {
+          "orientation": 1,
+          "has_exif": false,
+          "software": null,
+          "make": null,
+          "model": null,
+          "hdr_or_filter_hints": [],
+          "raw_info_keys": [
+            "jfif",
+            "jfif_density",
+            "jfif_unit",
+            "jfif_version",
+            "progression",
+            "progressive"
+          ],
+          "suspicious_flags": []
+        }
+      }
+    ]
+  },
+  "kaggle_train_real": {
+    "group": "kaggle_train_real",
+    "count": 350,
+    "width_range": [
+      256,
+      256
+    ],
+    "height_range": [
+      256,
+      256
+    ],
+    "mean_resolution": "256x256",
+    "aspect_ratio_range": [
+      1.0,
+      1.0
+    ],
+    "formats": [
+      "JPEG"
+    ],
+    "jpeg_quality_mean": 95.0,
+    "jpeg_quality_range": [
+      95,
+      95
+    ],
+    "size_kb_mean": 27.8,
+    "size_kb_range": [
+      18.2,
+      40.5
+    ],
+    "face_detected_count": 350,
+    "face_detected_pct": 100.0,
+    "face_area_pct_mean": 40.41,
+    "face_area_pct_range": [
+      29.59,
+      64.24
+    ],
+    "has_exif_count": 0,
+    "orientations": {
+      "1": 350
+    },
+    "hdr_or_filter_hints": []
+  },
+  "kaggle_train_fake": {
+    "group": "kaggle_train_fake",
+    "count": 350,
+    "width_range": [
+      256,
+      256
+    ],
+    "height_range": [
+      256,
+      256
+    ],
+    "mean_resolution": "256x256",
+    "aspect_ratio_range": [
+      1.0,
+      1.0
+    ],
+    "formats": [
+      "JPEG"
+    ],
+    "jpeg_quality_mean": 95.0,
+    "jpeg_quality_range": [
+      95,
+      95
+    ],
+    "size_kb_mean": 27.6,
+    "size_kb_range": [
+      19.6,
+      42.3
+    ],
+    "face_detected_count": 350,
+    "face_detected_pct": 100.0,
+    "face_area_pct_mean": 40.76,
+    "face_area_pct_range": [
+      30.78,
+      52.89
+    ],
+    "has_exif_count": 0,
+    "orientations": {
+      "1": 350
+    },
+    "hdr_or_filter_hints": []
+  }
+}

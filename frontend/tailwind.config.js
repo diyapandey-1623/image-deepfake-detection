@@ -5,6 +5,30 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      onyx: {
+        DEFAULT: '#121214',
+      },
+      chalk: {
+        DEFAULT: '#F2F1EE',
+      },
+      violet: {
+        DEFAULT: '#7B4DFF',
+        dark: '#6236E0',
+      },
+    },
+    ringColor: {
+      DEFAULT: '#7B4DFF',
+      violet: '#7B4DFF',
+      chalk: '#F2F1EE',
+    },
+    ringOffsetColor: {
+      DEFAULT: '#121214',
+      onyx: '#121214',
+      chalk: '#F2F1EE',
+    },
     extend: {
       fontFamily: {
         heading: ['"Bricolage Grotesque"', 'sans-serif'],
@@ -12,66 +36,22 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         sans: ['"Bricolage Grotesque"', 'sans-serif'],
       },
-      colors: {
-        blue: {
-          brand: '#0F45E3',
-        },
-        lime: {
-          brand: '#C8FF00',
-        },
-        navy: {
-          brand: '#0B1A5C',
-        },
-        paper: {
-          brand: '#FFF9F7',
-        },
-        card: '#FFFFFF',
-        border: '#DCE3F2',
-        text: {
-          DEFAULT: '#0B1A5C',
-          muted: '#5A678C',
-        },
-        surface: {
-          subtle: '#F4F7FC',
-        },
-        primary: {
-          DEFAULT: '#0F45E3',
-          dark: '#0B1A5C',
-          light: '#DCE7FF',
-        },
-        verdict: {
-          fake: '#FF4D4D',
-          fakeBg: '#FEF2F2',
-          fakeBorder: '#FECACA',
-          real: '#16A34A',
-          realBg: '#F0FDF4',
-          realBorder: '#BBF7D0',
-          uncertain: '#D97706',
-          uncertainBg: '#FFFBEB',
-          uncertainBorder: '#FDE68A',
-        },
-      },
-      borderWidth: {
-        '3': '3px',
-      },
-      spacing: {
-        '4.5': '1.125rem',
+      borderRadius: {
+        sm: '8px',
+        md: '8px',
+        lg: '8px',
+        xl: '12px',
       },
       boxShadow: {
-        'subtle': '0 1px 2px rgba(11, 26, 92, 0.06)',
-        'modal': '0 10px 25px rgba(11, 26, 92, 0.14)',
-        'hard-navy-sm': '3px 3px 0px #0B1A5C',
-        'hard-navy': '6px 6px 0px #0B1A5C',
-        'hard-navy-lg': '8px 8px 0px #0B1A5C',
-        'hard-navy-xl': '12px 12px 0px #0B1A5C',
-        'hard-lime': '4px 4px 0px #C8FF00',
-        'hard-white': '5px 5px 0px #FFFFFF',
+        panel: '0 12px 32px rgba(18, 18, 20, 0.65)',
+        'violet-glow': '0 0 16px rgba(123, 77, 255, 0.28)',
+        'violet-glow-lg': '0 0 24px rgba(123, 77, 255, 0.40)',
       },
       letterSpacing: {
-        'tightest': '-0.04em',
-        'tighter': '-0.025em',
-        'widest-mono': '0.12em',
-      }
+        tightest: '-0.04em',
+        tighter: '-0.025em',
+        widestMono: '0.12em',
+      },
     },
   },
   plugins: [],

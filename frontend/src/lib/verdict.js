@@ -1,6 +1,7 @@
 /**
  * Centralized helpers for binary verdict classification, confidence tiers,
  * and human-readable forensic explanations.
+ * Strictly using the 3-color palette: Onyx Black (#121214), Chalk White (#F2F1EE), Electric Violet (#7B4DFF).
  */
 
 import { DECISION_THRESHOLD } from './class_config'
@@ -12,28 +13,42 @@ export function isFakeVerdict(fakeProbability = 0.5, rawVerdict = null) {
   return (Number(fakeProbability) || 0.0) >= DECISION_THRESHOLD
 }
 
+export function isUncertainVerdict(fakeProbability = 0.5, rawVerdict = null) {
+  const verdictLower = String(rawVerdict || '').toLowerCase()
+  return verdictLower === 'uncertain' || verdictLower === 'inconclusive'
+}
+
 export function getVerdictData(fakeProbability = 0.5, rawVerdict = null) {
   const prob = Number(fakeProbability) || 0.0
   const percent = Math.round(prob * 100)
   const isFake = isFakeVerdict(prob, rawVerdict)
+  const isUncertain = isUncertainVerdict(prob, rawVerdict)
 
-  const type = isFake ? 'fake' : 'real'
-  const label = isFake ? 'Likely Fake' : 'Likely Real'
-  const textColor = isFake ? 'text-verdict-fake' : 'text-verdict-real'
-  const bgColor = isFake ? 'bg-verdict-fakeBg' : 'bg-verdict-realBg'
-  const borderColor = isFake ? 'border-verdict-fakeBorder' : 'border-verdict-realBorder'
-  const barColor = isFake ? 'bg-verdict-fake' : 'bg-verdict-real'
+  let type = isFake ? 'fake' : 'real'
+  let label = isFake ? 'Likely Fake' : 'Likely Real'
+  let textColor = isFake ? 'text-onyx font-bold' : 'text-violet font-semibold'
+  let bgColor = isFake ? 'bg-chalk text-onyx' : 'bg-violet/20 text-violet'
+  let borderColor = isFake ? 'border-chalk' : 'border-violet/40'
+  const barColor = 'bg-violet'
+
+  if (isUncertain) {
+    type = 'uncertain'
+    label = 'Uncertain'
+    textColor = 'text-chalk'
+    bgColor = 'bg-transparent text-chalk'
+    borderColor = 'border-chalk/40'
+  }
 
   const dist = Math.abs(prob - DECISION_THRESHOLD)
   let confidenceTier = 'Low'
-  let confidenceColor = 'text-slate-600 bg-slate-100 border-slate-200'
+  let confidenceColor = 'text-chalk/70 bg-chalk/5 border-chalk/15'
 
   if (dist >= 0.4) {
     confidenceTier = 'High'
-    confidenceColor = 'text-primary-dark bg-primary-light/50 border-primary/30'
+    confidenceColor = 'text-chalk bg-chalk/15 border-chalk/30'
   } else if (dist >= 0.2) {
     confidenceTier = 'Medium'
-    confidenceColor = 'text-amber-700 bg-amber-50 border-amber-200'
+    confidenceColor = 'text-violet bg-violet/15 border-violet/30'
   }
 
   const explanation = isFake

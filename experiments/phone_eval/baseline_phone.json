@@ -1,0 +1,68 @@
+{
+  "model_id": "C:\\deepfake detection model\\deepfake-detector\\models\\best_model_vit",
+  "total": 5,
+  "called_fake": 4,
+  "called_real": 1,
+  "results": [
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.16.36 PM.jpeg",
+      "fake_probability": 0.9994,
+      "predicted_label": "fake",
+      "face_detected": true,
+      "used_crop": true,
+      "bbox_area_ratio": 0.1287,
+      "target_size": [
+        275,
+        368
+      ]
+    },
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.16.37 PM (1).jpeg",
+      "fake_probability": 0.9718,
+      "predicted_label": "fake",
+      "face_detected": true,
+      "used_crop": true,
+      "bbox_area_ratio": 0.0082,
+      "target_size": [
+        66,
+        96
+      ]
+    },
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.16.37 PM.jpeg",
+      "fake_probability": 0.9991,
+      "predicted_label": "fake",
+      "face_detected": true,
+      "used_crop": true,
+      "bbox_area_ratio": 0.0539,
+      "target_size": [
+        176,
+        241
+      ]
+    },
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.16.59 PM.jpeg",
+      "fake_probability": 0.9994,
+      "predicted_label": "fake",
+      "face_detected": true,
+      "used_crop": true,
+      "bbox_area_ratio": 0.0337,
+      "target_size": [
+        138,
+        192
+      ]
+    },
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.20.35 PM.jpeg",
+      "fake_probability": 0.0188,
+      "predicted_label": "real",
+      "face_detected": false,
+      "used_crop": false,
+      "bbox_area_ratio": 0.0,
+      "target_size": [
+        458,
+        1024
+      ]
+    }
+  ]
+}

@@ -65,30 +65,34 @@ export default function Home() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-chalk">
       {/* Hero Section */}
-      <div className="max-w-2xl mx-auto mb-10 text-center">
-        <h1 className="text-2xl sm:text-3xl font-semibold text-text tracking-tight mb-3">
+      <div className="max-w-3xl mx-auto mb-12 text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-chalk/10 border border-chalk/20 text-chalk font-mono text-xs font-semibold tracking-wide rounded-sm mb-4 shadow-[2px_2px_0px_#121214]">
+          <span className="w-2 h-2 rounded-full bg-violet" />
+          <span>Forensic Workspace · Single Portrait Analysis</span>
+        </div>
+        <h1 className="text-3xl sm:text-5xl font-heading font-extrabold text-chalk tracking-tight mb-4">
           Forensic facial image verification
         </h1>
-        <p className="text-xs sm:text-sm text-text-muted leading-relaxed max-w-xl mx-auto">
+        <p className="text-sm sm:text-base font-mono text-chalk/80 leading-relaxed max-w-2xl mx-auto">
           Multi-stage inspection combining MTCNN face localization, Vision Transformer classification, Grad-CAM explainability, and Error Level Analysis (ELA).
         </p>
       </div>
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="mb-6 p-3.5 rounded-lg bg-verdict-fakeBg border border-verdict-fakeBorder text-verdict-fake text-xs flex items-start justify-between gap-3 animate-fade-in max-w-xl mx-auto">
+        <div className="mb-6 p-4 rounded-lg bg-chalk/10 border border-chalk/30 text-chalk text-sm flex items-start justify-between gap-3 max-w-2xl mx-auto font-mono">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-chalk" />
             <div>
-              <p className="font-medium">Analysis error</p>
-              <p className="mt-0.5 opacity-90">{errorMessage}</p>
+              <p className="font-bold">Analysis notice</p>
+              <p className="mt-0.5 text-chalk/80 text-xs">{errorMessage}</p>
             </div>
           </div>
           <button
             onClick={() => setErrorMessage(null)}
-            className="text-verdict-fake font-semibold hover:underline shrink-0 text-xs focus-ring"
+            className="text-violet font-bold hover:underline shrink-0 text-xs focus-ring"
           >
             Dismiss
           </button>
@@ -96,7 +100,7 @@ export default function Home() {
       )}
 
       {/* Main Upload / Analyzing Interaction Card */}
-      <div className="max-w-xl mx-auto mb-10">
+      <div className="max-w-2xl mx-auto mb-12">
         {isAnalyzing ? (
           <ProgressSteps previewUrl={previewUrl} onCancel={handleCancel} />
         ) : selectedFile ? (
@@ -105,38 +109,15 @@ export default function Home() {
             previewUrl={previewUrl}
             onAnalyze={handleAnalyze}
             onRemove={handleRemove}
-            disabled={isAnalyzing}
           />
         ) : (
-          <Uploader onFileSelect={handleFileSelect} disabled={isAnalyzing} />
+          <Uploader onFileSelect={handleFileSelect} />
         )}
       </div>
 
-      {/* Forensic Pipeline Pillars */}
-      <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-border text-left">
-        <div className="p-3.5 rounded-lg bg-card border border-border">
-          <div className="text-[11px] font-mono text-text-muted mb-1">01 · MTCNN</div>
-          <div className="text-xs font-medium text-text mb-1">Face localization</div>
-          <p className="text-[11px] text-text-muted leading-normal">
-            Detects faces and expands boundaries by +20% to preserve hairline and jawline blending cues.
-          </p>
-        </div>
-
-        <div className="p-3.5 rounded-lg bg-card border border-border">
-          <div className="text-[11px] font-mono text-text-muted mb-1">02 · Vision Transformer</div>
-          <div className="text-xs font-medium text-text mb-1">Patch-level classification</div>
-          <p className="text-[11px] text-text-muted leading-normal">
-            Evaluates 224×224 facial patches and Grad-CAM attention across 5 anatomical regions.
-          </p>
-        </div>
-
-        <div className="p-3.5 rounded-lg bg-card border border-border">
-          <div className="text-[11px] font-mono text-text-muted mb-1">03 · Forensics</div>
-          <div className="text-xs font-medium text-text mb-1">ELA & EXIF audit</div>
-          <p className="text-[11px] text-text-muted leading-normal">
-            Checks JPEG recompression residuals and metadata tags for editing or generator signatures.
-          </p>
-        </div>
+      {/* Notice footer */}
+      <div className="text-center font-mono text-xs text-chalk/60 max-w-xl mx-auto border-t border-chalk/10 pt-6">
+        All inference executes in-memory. Automated scores express statistical probabilities, not cryptographic certainty.
       </div>
     </div>
   )

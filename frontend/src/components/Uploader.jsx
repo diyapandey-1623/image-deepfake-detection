@@ -111,33 +111,33 @@ export default function Uploader({ onFileSelect, disabled = false }) {
             fileInputRef.current?.click()
           }
         }}
-        className={`relative cursor-pointer border border-dashed rounded-xl p-8 sm:p-10 text-center transition-colors bg-card ${
+        className={`relative cursor-pointer border-2 border-dashed rounded-xl p-10 sm:p-12 text-center transition-colors bg-chalk/5 shadow-panel ${
           isDragOver
-            ? 'border-text bg-surface-subtle'
-            : 'border-border hover:border-zinc-400 hover:bg-surface-subtle/50'
+            ? 'border-violet bg-chalk/10 shadow-violet-glow'
+            : 'border-chalk/25 hover:border-chalk/45 hover:bg-chalk/10'
         } ${disabled ? 'opacity-50 cursor-not-allowed' : ''} focus-ring`}
       >
-        <div className="flex flex-col items-center justify-center max-w-sm mx-auto">
-          <div className="w-10 h-10 rounded-lg bg-surface-subtle border border-border text-text flex items-center justify-center mb-3">
-            <Upload className="w-5 h-5" strokeWidth={1.75} />
+        <div className="flex flex-col items-center justify-center max-w-md mx-auto">
+          <div className="w-12 h-12 rounded-lg bg-violet/15 border border-violet/30 text-violet flex items-center justify-center mb-4 shadow-violet-glow">
+            <Upload className="w-6 h-6 stroke-[2]" />
           </div>
 
-          <h3 className="font-medium text-sm text-text mb-1">
+          <h3 className="font-heading font-bold text-lg sm:text-xl text-chalk mb-1.5">
             Drop image to inspect, or browse
           </h3>
-          <p className="text-xs text-text-muted mb-3 leading-relaxed">
+          <p className="text-sm text-chalk/80 mb-4 leading-relaxed font-mono">
             Upload a facial photo for multi-domain forensic verification.
           </p>
 
-          <div className="text-[11px] font-mono text-text-muted">
-            JPG · PNG · WEBP (max 10 MB) · <span className="font-sans text-zinc-500">Paste with Ctrl+V</span>
+          <div className="text-xs font-mono text-chalk/60">
+            JPG · PNG · WEBP (max 10 MB) · <span className="text-violet font-semibold">Paste with Ctrl+V</span>
           </div>
         </div>
       </div>
 
       {errorMessage && (
-        <div className="mt-3 p-3 rounded-lg bg-verdict-fakeBg border border-verdict-fakeBorder text-verdict-fake text-xs flex items-center gap-2 animate-fade-in">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+        <div className="mt-3 p-3 rounded-lg bg-chalk/10 border border-chalk/30 text-chalk text-xs flex items-center gap-2 font-mono">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0 text-chalk" />
           <span>{errorMessage}</span>
         </div>
       )}

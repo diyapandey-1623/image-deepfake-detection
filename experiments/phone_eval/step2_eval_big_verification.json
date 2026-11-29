@@ -1,0 +1,15 @@
+{
+  "seed": 123,
+  "source_test_dir": "C:\\Users\\Asus\\Downloads\\kaggle dataset\\real_vs_fake\\real-vs-fake\\test",
+  "real_count": 1000,
+  "fake_count": 1000,
+  "total_count": 2000,
+  "unique_hashes": 2000,
+  "overlap_with_data_small": 0,
+  "internal_duplicates": 0,
+  "corrupted_files": 0,
+  "non_regular_or_linked_files": 0,
+  "skipped_overlap_during_draw": 45,
+  "skipped_corrupt_during_draw": 0,
+  "manifest_path": "C:\\deepfake detection model\\deepfake-detector\\data\\eval_big\\manifest.csv"
+}

@@ -32,7 +32,7 @@ export default function ChecksGrid({ checks = {}, modelName = '', processingTime
     {
       id: 'model',
       label: 'Neural backbone',
-      value: modelName || 'Multimodal cross-attention',
+      value: modelName || 'Vision Transformer Base',
       status: 'pass',
       icon: Cpu,
       tooltip: 'The specific machine learning model currently active for computing latent feature representations.',
@@ -48,11 +48,11 @@ export default function ChecksGrid({ checks = {}, modelName = '', processingTime
   ]
 
   return (
-    <div className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-subtle">
-      <h3 className="font-semibold text-sm sm:text-base text-text mb-0.5">
+    <div className="bg-chalk/5 border border-chalk/15 rounded-xl p-5 sm:p-6 shadow-panel text-chalk">
+      <h3 className="font-heading font-bold text-sm sm:text-base text-chalk mb-0.5">
         Technical forensic checks
       </h3>
-      <p className="text-xs text-text-muted mb-4">
+      <p className="text-xs font-mono text-chalk/70 mb-4">
         Automated pipeline diagnostics executed during the scan.
       </p>
 
@@ -68,35 +68,35 @@ export default function ChecksGrid({ checks = {}, modelName = '', processingTime
               onMouseEnter={() => setTooltip(item.id)}
               onMouseLeave={() => setTooltip(null)}
               onClick={() => setTooltip(tooltip === item.id ? null : item.id)}
-              className="relative p-3 rounded-lg bg-surface-subtle border border-border/80 transition-colors cursor-pointer group"
+              className="relative p-3 rounded-lg bg-chalk/5 border border-chalk/10 hover:border-chalk/25 transition-colors cursor-pointer group"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 rounded bg-white border border-border flex items-center justify-center text-text-muted">
-                    <IconComp className="w-3 h-3" strokeWidth={1.75} />
+                  <div className="w-5 h-5 rounded bg-chalk/10 border border-chalk/20 flex items-center justify-center text-chalk">
+                    <IconComp className="w-3 h-3 stroke-[2]" />
                   </div>
-                  <span className="text-xs font-medium text-text truncate">
+                  <span className="text-xs font-mono font-medium text-chalk truncate">
                     {item.label}
                   </span>
                 </div>
 
                 <div className="shrink-0">
                   {isWarn ? (
-                    <AlertTriangle className="w-3.5 h-3.5 text-verdict-uncertain" strokeWidth={1.75} />
+                    <AlertTriangle className="w-3.5 h-3.5 text-chalk stroke-[2.5]" />
                   ) : isPass ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-verdict-real" strokeWidth={1.75} />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-violet stroke-[2.5]" />
                   ) : (
-                    <HelpCircle className="w-3.5 h-3.5 text-text-muted" strokeWidth={1.75} />
+                    <HelpCircle className="w-3.5 h-3.5 text-chalk/50 stroke-[2]" />
                   )}
                 </div>
               </div>
 
-              <div className="mt-1.5 text-xs font-mono text-text-muted truncate">
+              <div className="mt-1.5 text-xs font-mono text-chalk/70 truncate">
                 {item.value}
               </div>
 
               {tooltip === item.id && (
-                <div className="absolute z-20 bottom-full left-2 right-2 mb-2 p-2 bg-zinc-900 text-zinc-100 text-[11px] rounded-md shadow-modal animate-fade-in font-sans">
+                <div className="absolute z-20 bottom-full left-2 right-2 mb-2 p-2 bg-onyx text-chalk text-[11px] rounded-md shadow-panel border border-chalk/20 font-mono">
                   {item.tooltip}
                 </div>
               )}

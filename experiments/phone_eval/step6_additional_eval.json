@@ -1,0 +1,103 @@
+{
+  "note": "No additional unseen phone photos or external user-provided generator fakes exist beyond data/phone_real/ (5 photos). Measured on existing repo cross-source sets tests/web_benchmark and tests/web_eval_200 for evidence.",
+  "web_benchmark_baseline": {
+    "dataset": "tests/web_benchmark",
+    "enable_face_crop": true,
+    "total_images": 10,
+    "real_count": 5,
+    "fake_count": 5,
+    "crops_used": 7,
+    "accuracy": 0.7,
+    "real_recall": 0.4,
+    "fake_recall": 1.0,
+    "precision_fake": 0.625,
+    "f1_fake": 0.769231,
+    "confusion_matrix": [
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "avg_fake_prob_real": 0.58742,
+    "avg_fake_prob_fake": 0.99952
+  },
+  "web_benchmark_option_a": {
+    "dataset": "tests/web_benchmark",
+    "enable_face_crop": false,
+    "total_images": 10,
+    "real_count": 5,
+    "fake_count": 5,
+    "crops_used": 0,
+    "accuracy": 1.0,
+    "real_recall": 1.0,
+    "fake_recall": 1.0,
+    "precision_fake": 1.0,
+    "f1_fake": 1.0,
+    "confusion_matrix": [
+      [
+        5,
+        0
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "avg_fake_prob_real": 0.09692,
+    "avg_fake_prob_fake": 0.99932
+  },
+  "web_eval_200_baseline": {
+    "dataset": "tests/web_eval_200",
+    "enable_face_crop": true,
+    "total_images": 200,
+    "real_count": 100,
+    "fake_count": 100,
+    "crops_used": 115,
+    "accuracy": 0.645,
+    "real_recall": 0.29,
+    "fake_recall": 1.0,
+    "precision_fake": 0.584795,
+    "f1_fake": 0.738007,
+    "confusion_matrix": [
+      [
+        29,
+        71
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "avg_fake_prob_real": 0.697286,
+    "avg_fake_prob_fake": 0.998938
+  },
+  "web_eval_200_option_a": {
+    "dataset": "tests/web_eval_200",
+    "enable_face_crop": false,
+    "total_images": 200,
+    "real_count": 100,
+    "fake_count": 100,
+    "crops_used": 0,
+    "accuracy": 0.97,
+    "real_recall": 0.94,
+    "fake_recall": 1.0,
+    "precision_fake": 0.943396,
+    "f1_fake": 0.970874,
+    "confusion_matrix": [
+      [
+        94,
+        6
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "avg_fake_prob_real": 0.07199,
+    "avg_fake_prob_fake": 0.995217
+  }
+}

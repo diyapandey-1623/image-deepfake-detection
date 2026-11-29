@@ -2,10 +2,11 @@ import React, { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
-import Marquee from '../components/Marquee'
+import TrustStrip from '../components/TrustStrip'
+import PhotoShowcase from '../components/PhotoShowcase'
 import ChecksList from '../components/ChecksList'
-import DemoUpload from '../components/DemoUpload'
-import Limits from '../components/Limits'
+import UseCasesSection from '../components/UseCasesSection'
+import FAQSection from '../components/FAQSection'
 import Footer from '../components/Footer'
 
 export default function Overview() {
@@ -18,29 +19,32 @@ export default function Overview() {
       el.scrollIntoView({ behavior: 'smooth' })
     }
   }, [hash])
+
   return (
-    <div className="min-h-screen bg-[#0F45E3] text-white flex flex-col justify-between selection:bg-[#C8FF00] selection:text-[#0B1A5C]">
-      {/* 1. Top Nav (Sticky, Blue) */}
+    <div className="min-h-screen bg-onyx text-chalk flex flex-col justify-between selection:bg-violet selection:text-chalk">
       <Navbar />
 
       <main className="flex-1 w-full">
-        {/* 2. Hero (Blue background, Headline, Lie struck through, Prove highlight, SpecimenCard) */}
+        {/* 1. Hero */}
         <Hero />
 
-        {/* 3. Marquee strip (Full width endlessly scrolling bold text) */}
-        <Marquee />
+        {/* 2. Trust Strip */}
+        <TrustStrip />
 
-        {/* 4. "Four checks. Zero guesswork." section (Paper background, navy text) */}
+        {/* 3. Photo Showcase */}
+        <PhotoShowcase />
+
+        {/* 4. Four-step pipeline */}
         <ChecksList />
 
-        {/* 5. Live demo teaser (Dashed drag & drop, lime Detect button, REAL/FAKE preview) */}
-        <DemoUpload />
+        {/* 5. Practical Use Cases Band */}
+        <UseCasesSection />
 
-        {/* 6. Honest-limits section (Blue background, "No detector is perfect.", XX% placeholder) */}
-        <Limits />
+        {/* 6. FAQ Accordion & Closing CTA */}
+        <FAQSection />
       </main>
 
-      {/* 7. Footer (Logo, links, "Only analyze images you have the right to use.") */}
+      {/* 7. Footer */}
       <Footer />
     </div>
   )

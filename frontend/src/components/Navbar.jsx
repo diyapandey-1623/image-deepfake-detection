@@ -13,99 +13,109 @@ export default function Navbar() {
   }
 
   const navLinks = [
-    { label: '01 OVERVIEW', to: '/' },
-    { label: '02 DETECT', to: '/detect' },
-    { label: '03 HISTORY', to: '/history' },
-    { label: '04 ABOUT', to: '/#limits' },
+    { label: '01 Overview', to: '/' },
+    { label: '02 Detect', to: '/detect' },
+    { label: '03 History', to: '/history' },
+    { label: '04 About Us', to: '/about' },
   ]
 
   return (
-    <header className="sticky top-0 z-50 bg-[#0F45E3] border-b-2 border-[#0B1A5C] text-white">
+    <header className="sticky top-0 z-50 bg-onyx/95 backdrop-blur-md border-b border-chalk/15 text-chalk transition-colors duration-200 ease-out">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          
-          {/* Brand Logo with Lime Circle + Checkmark */}
-          <Link to="/" className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]">
-            <div className="w-10 h-10 rounded-full bg-[#C8FF00] border-2 border-[#0B1A5C] shadow-[2px_2px_0px_#0B1A5C] flex items-center justify-center transition-transform group-hover:scale-105">
-              <Check className="w-6 h-6 text-[#0B1A5C] stroke-[3.5]" />
+          {/* Brand Logo */}
+          <Link
+            to="/"
+            className="flex items-center gap-3 group focus-ring rounded-lg"
+          >
+            <div className="w-10 h-10 rounded-lg bg-chalk/10 border border-chalk/15 shadow-panel flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-105">
+              <Check className="w-5 h-5 text-violet" strokeWidth={2.5} />
             </div>
             <div className="flex flex-col">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-white leading-none">
-                FAKELENS
+              <span className="font-heading font-extrabold text-2xl tracking-tight text-chalk leading-none">
+                FakeLens
               </span>
-              <span className="font-mono text-[10px] text-[#C8FF00] tracking-widest-mono uppercase mt-0.5">
-                FORENSICS · AI
+              <span className="font-mono text-[10px] text-chalk/70 tracking-widest uppercase mt-1">
+                Face Forensics
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8 font-mono text-xs uppercase tracking-widest">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8 font-mono text-xs tracking-wide">
             {navLinks.map((link) => {
               const active = isCurrent(link.to)
               return (
                 <Link
-                  key={link.label}
+                  key={link.to}
                   to={link.to}
-                  className={`relative py-2 font-semibold transition-colors hover:text-[#C8FF00] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF00] ${
-                    active ? 'text-white' : 'text-white/80'
+                  className={`relative py-2 font-semibold transition-colors duration-200 ease-out hover:text-chalk focus-ring rounded-lg ${
+                    active ? 'text-chalk' : 'text-chalk/75'
                   }`}
                 >
                   {link.label}
                   {active && (
-                    <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#C8FF00] rounded-none" />
+                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-violet rounded-lg shadow-violet-glow" />
                   )}
                 </Link>
               )
             })}
           </nav>
 
-          {/* Right Action: Search-Style Button */}
-          <div className="hidden md:flex items-center gap-4">
+          {/* Right Action CTA (Electric Violet Button) */}
+          <div className="hidden lg:flex items-center gap-4">
             <Link
               to="/detect"
-              className="inline-flex items-center gap-2.5 px-4 py-2.5 bg-white text-[#0B1A5C] font-mono text-xs font-bold uppercase border-2 border-[#0B1A5C] shadow-[3px_3px_0px_#0B1A5C] hover:bg-[#C8FF00] transition-colors btn-press focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-violet hover:bg-violet-dark text-chalk font-mono text-xs font-semibold rounded-lg border border-violet shadow-violet-glow transition-all duration-200 ease-out focus-ring"
             >
-              <Search className="w-3.5 h-3.5 text-[#0B1A5C] stroke-[2.5]" />
-              <span>SCAN IMAGE</span>
+              <Search className="w-4 h-4 stroke-[2]" />
+              <span>Scan Image</span>
             </Link>
           </div>
 
           {/* Mobile Menu Hamburger */}
-          <div className="flex md:hidden">
+          <div className="flex lg:hidden">
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 border-2 border-[#0B1A5C] bg-[#C8FF00] text-[#0B1A5C] shadow-[2px_2px_0px_#0B1A5C] focus:outline-none"
-              aria-label="Toggle Navigation Menu"
+              className="p-2 rounded-lg border border-chalk/15 bg-chalk/10 text-chalk shadow-panel transition-colors duration-200 ease-out focus-ring"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 stroke-[2.5]" /> : <Menu className="w-5 h-5 stroke-[2.5]" />}
+              {mobileMenuOpen ? <X className="w-5 h-5 stroke-[2]" /> : <Menu className="w-5 h-5 stroke-[2]" />}
             </button>
           </div>
-
         </div>
       </div>
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t-2 border-[#0B1A5C] bg-[#0F45E3] px-4 pt-4 pb-6 space-y-3 font-mono text-sm">
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 px-3 border-b border-white/10 hover:bg-[#0B1A5C] hover:text-[#C8FF00] transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="pt-2">
+        <div className="lg:hidden border-t border-chalk/15 bg-onyx px-4 pt-3 pb-6 space-y-2 font-mono text-sm">
+          {navLinks.map((link) => {
+            const active = isCurrent(link.to)
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block px-3 py-2 rounded-lg transition-colors duration-200 ease-out ${
+                  active
+                    ? 'bg-chalk/10 text-chalk font-bold border-l-2 border-violet'
+                    : 'text-chalk/75 hover:bg-chalk/5 hover:text-chalk'
+                }`}
+              >
+                {link.label}
+              </Link>
+            )
+          })}
+          <div className="pt-3">
             <Link
               to="/detect"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-3 bg-[#C8FF00] text-[#0B1A5C] font-bold border-2 border-[#0B1A5C] shadow-[3px_3px_0px_#0B1A5C]"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-violet hover:bg-violet-dark text-chalk font-mono text-xs font-semibold rounded-lg border border-violet shadow-violet-glow"
             >
               <Search className="w-4 h-4" />
-              <span>SCAN IMAGE NOW</span>
+              <span>Scan Image</span>
             </Link>
           </div>
         </div>

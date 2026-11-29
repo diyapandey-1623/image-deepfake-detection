@@ -1,5 +1,5 @@
 import React from 'react'
-import { CheckCircle2, AlertTriangle, Info, BrainCircuit, Activity } from 'lucide-react'
+import { BrainCircuit, Activity } from 'lucide-react'
 import { deriveReasons, isFakeVerdict } from '../lib/verdict'
 
 export default function ReasonsList({ result }) {
@@ -11,59 +11,59 @@ export default function ReasonsList({ result }) {
   const isFake = isFakeVerdict(result.fake_probability, result.verdict)
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 text-chalk">
       {/* 1. Primary Model Decision Rationale */}
-      <div className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-subtle">
+      <div className="bg-chalk/5 border border-chalk/15 rounded-xl p-5 sm:p-6 shadow-panel">
         <div className="flex items-center gap-2 mb-3">
-          <BrainCircuit className="w-4 h-4 text-primary" strokeWidth={2} />
-          <h3 className="font-semibold text-sm sm:text-base text-text">
+          <BrainCircuit className="w-4 h-4 text-violet stroke-[2]" />
+          <h3 className="font-heading font-bold text-sm sm:text-base text-chalk">
             Forensic Decision Rationale
           </h3>
-          <span className="ml-auto text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-surface-subtle border border-border text-text-muted">
+          <span className="ml-auto text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-chalk/10 border border-chalk/20 text-chalk">
             {isFake ? 'MANIPULATION SIGNATURE' : 'BIOMETRIC INTEGRITY'}
           </span>
         </div>
 
         {rationale ? (
-          <div className={`p-4 rounded-lg border text-xs sm:text-sm leading-relaxed ${
-            isFake 
-              ? 'bg-red-500/5 border-red-500/20 text-slate-800' 
-              : 'bg-emerald-500/5 border-emerald-500/20 text-slate-800'
+          <div className={`p-4 rounded-lg border text-xs sm:text-sm leading-relaxed font-mono ${
+            isFake
+              ? 'bg-chalk/10 border-chalk/30 text-chalk'
+              : 'bg-violet/10 border-violet/30 text-chalk'
           }`}>
             <p className="font-normal">
               {rationale}
             </p>
           </div>
         ) : (
-          <p className="text-xs text-text-muted leading-relaxed">
+          <p className="text-xs text-chalk/70 font-mono leading-relaxed">
             Neural inspection evaluated spatial high-frequency characteristics, lighting consistency, and facial organ boundaries.
           </p>
         )}
       </div>
 
-      {/* 2. Regional Facial Influence Analysis (High: Red, Moderate: Yellow, Low: Blue) */}
+      {/* 2. Regional Facial Influence Analysis */}
       {regionalInfluence.length > 0 && (
-        <div className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-subtle">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-border">
+        <div className="bg-chalk/5 border border-chalk/15 rounded-xl p-5 sm:p-6 shadow-panel">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-chalk/15">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-text" strokeWidth={2} />
-              <h3 className="font-semibold text-sm sm:text-base text-text">
+              <Activity className="w-4 h-4 text-violet stroke-[2]" />
+              <h3 className="font-heading font-bold text-sm sm:text-base text-chalk">
                 Regional Facial Influence Analysis
               </h3>
             </div>
             {/* Color Legend */}
             <div className="flex items-center gap-3 text-[11px] font-mono">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" />
-                <span className="text-text-muted font-bold">Red: High</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-chalk inline-block" />
+                <span className="text-chalk font-bold">Chalk: High</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block" />
-                <span className="text-text-muted font-bold">Yellow: Moderate</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-violet inline-block" />
+                <span className="text-violet font-bold">Violet: Moderate</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />
-                <span className="text-text-muted font-bold">Blue: Low</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-chalk/40 inline-block" />
+                <span className="text-chalk/70">Muted: Low</span>
               </span>
             </div>
           </div>
@@ -74,99 +74,57 @@ export default function ReasonsList({ result }) {
               const isHigh = lvl.includes('high') || zone.color?.toLowerCase().includes('red')
               const isMod = lvl.includes('mod') || zone.color?.toLowerCase().includes('yellow')
 
-              // Badge styling tokens
-              let badgeBg = 'bg-blue-500/10 text-blue-600 border-blue-500/30'
-              let barColor = 'bg-blue-500'
-              let dotColor = 'bg-blue-500'
+              let badgeBg = 'bg-chalk/10 text-chalk border-chalk/20'
+              let barColor = 'bg-chalk/30'
+              let dotColor = 'bg-chalk/30'
               let levelLabel = 'Low Influence'
 
               if (isHigh) {
-                badgeBg = 'bg-red-500/10 text-red-600 border-red-500/30'
-                barColor = 'bg-red-500'
-                dotColor = 'bg-red-500'
+                badgeBg = 'bg-chalk text-onyx font-bold border-chalk'
+                barColor = 'bg-chalk'
+                dotColor = 'bg-chalk'
                 levelLabel = 'High Influence'
               } else if (isMod) {
-                badgeBg = 'bg-yellow-500/15 text-yellow-700 border-yellow-500/40'
-                barColor = 'bg-yellow-400'
-                dotColor = 'bg-yellow-400'
+                badgeBg = 'bg-violet/20 text-violet font-semibold border-violet'
+                barColor = 'bg-violet'
+                dotColor = 'bg-violet'
                 levelLabel = 'Moderate Influence'
               }
 
               return (
                 <div
                   key={idx}
-                  className="p-3.5 rounded-lg bg-surface-subtle border border-border/80 flex flex-col justify-between"
+                  className="p-3.5 rounded-lg bg-chalk/5 border border-chalk/10 flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-xs font-semibold text-text">
-                      {zone.region}
+                    <span className="text-xs font-heading font-bold text-chalk truncate">
+                      {zone.region_name || `Zone ${idx + 1}`}
                     </span>
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded border ${badgeBg}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${badgeBg}`}>
                       {levelLabel}
                     </span>
                   </div>
 
-                  {/* Score bar */}
-                  <div className="my-2">
-                    <div className="flex justify-between text-[11px] font-mono text-text-muted mb-1">
-                      <span>Activation Focus</span>
-                      <span className="font-semibold text-text">{zone.score}%</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <p className="text-[11px] font-mono text-chalk/70 mb-2 leading-relaxed">
+                    {zone.description || 'Regional activation evaluated across local patches.'}
+                  </p>
+
+                  {/* Weight bar */}
+                  <div className="flex items-center gap-2 pt-1 font-mono text-[10px] text-chalk/60">
+                    <div className="flex-1 h-1.5 rounded bg-chalk/10 overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${barColor}`}
-                        style={{ width: `${Math.min(100, Math.max(5, zone.score))}%` }}
+                        className={`h-full ${barColor}`}
+                        style={{ width: `${Math.round((zone.relative_weight || 0.3) * 100)}%` }}
                       />
                     </div>
+                    <span>{Math.round((zone.relative_weight || 0.3) * 100)}%</span>
                   </div>
-
-                  {zone.description && (
-                    <p className="text-[11px] text-text-muted mt-1 leading-relaxed">
-                      {zone.description}
-                    </p>
-                  )}
                 </div>
               )
             })}
           </div>
         </div>
       )}
-
-      {/* 3. Multi-Domain Verification Factors */}
-      <div className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-subtle">
-        <div className="flex items-center gap-2 mb-3.5">
-          <Info className="w-4 h-4 text-text-muted" strokeWidth={1.75} />
-          <h3 className="font-semibold text-sm sm:text-base text-text">
-            Forensic Verification Factors
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {reasons.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-start gap-2.5 p-3 rounded-lg bg-surface-subtle border border-border/80"
-            >
-              <div className="shrink-0 mt-0.5">
-                {item.isWarning ? (
-                  <AlertTriangle className="w-4 h-4 text-verdict-uncertain" strokeWidth={1.75} />
-                ) : (
-                  <CheckCircle2 className="w-4 h-4 text-verdict-real" strokeWidth={1.75} />
-                )}
-              </div>
-              <div>
-                <h4 className="text-xs font-semibold text-text mb-0.5">
-                  {item.title}
-                </h4>
-                <p className="text-xs text-text-muted leading-relaxed">
-                  {item.text}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   )
 }

@@ -1,0 +1,235 @@
+{
+  "kaggle_target_face_pct": 40.41,
+  "kaggle_target_jpeg_q": 95,
+  "summary": {
+    "raw_full_no_exif": {
+      "mean_p_fake": 0.0054,
+      "fake_count": 0
+    },
+    "a_exif_full": {
+      "mean_p_fake": 0.0054,
+      "fake_count": 0
+    },
+    "backend_current": {
+      "mean_p_fake": 0.7977,
+      "fake_count": 4
+    },
+    "b1_mtcnn_crop_20pct": {
+      "mean_p_fake": 0.7977,
+      "fake_count": 4
+    },
+    "b2_kaggle_matched_crop": {
+      "mean_p_fake": 0.608,
+      "fake_count": 3
+    },
+    "c1_full_256_jpeg": {
+      "mean_p_fake": 0.0048,
+      "fake_count": 0
+    },
+    "c2_kaggle_crop_256_jpeg": {
+      "mean_p_fake": 0.6351,
+      "fake_count": 3
+    },
+    "d_train_transform_on_backend_target": {
+      "mean_p_fake": 0.7977,
+      "fake_count": 4
+    }
+  },
+  "per_image": [
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.16.36 PM.jpeg",
+      "raw_full_no_exif": 0.0025,
+      "a_exif_full": 0.0025,
+      "backend_current": 0.9994,
+      "b1_mtcnn_crop_20pct": 0.9994,
+      "b2_kaggle_matched_crop": 0.9992,
+      "c1_full_256_jpeg": 0.0026,
+      "c2_kaggle_crop_256_jpeg": 0.9992,
+      "d_train_transform_on_backend_target": 0.9994,
+      "e_gradcam_regions": [
+        {
+          "region": "Forehead & Hairline",
+          "level": "Low",
+          "score": 9.4
+        },
+        {
+          "region": "Eyes & Periorbital Region",
+          "level": "Moderate",
+          "score": 41.1
+        },
+        {
+          "region": "Nose & Central Midface",
+          "level": "High",
+          "score": 69.3
+        },
+        {
+          "region": "Mouth & Lips",
+          "level": "High",
+          "score": 53.5
+        },
+        {
+          "region": "Cheeks & Jawline",
+          "level": "Low",
+          "score": 10.3
+        }
+      ],
+      "e_rationale": "The model detected high manipulation attention (99.9% synthetic probability) concentrated on the Nose & Central Midface, Mouth & Lips. Neural activations reveal anomalous generative synthesis patterns, unnatural boundary blending, and abnormal frequency distributions distinct from authentic physical captures."
+    },
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.16.37 PM (1).jpeg",
+      "raw_full_no_exif": 0.0011,
+      "a_exif_full": 0.0011,
+      "backend_current": 0.9718,
+      "b1_mtcnn_crop_20pct": 0.9718,
+      "b2_kaggle_matched_crop": 0.0222,
+      "c1_full_256_jpeg": 0.001,
+      "c2_kaggle_crop_256_jpeg": 0.1609,
+      "d_train_transform_on_backend_target": 0.9718,
+      "e_gradcam_regions": [
+        {
+          "region": "Forehead & Hairline",
+          "level": "Low",
+          "score": 0.0
+        },
+        {
+          "region": "Eyes & Periorbital Region",
+          "level": "Low",
+          "score": 12.6
+        },
+        {
+          "region": "Nose & Central Midface",
+          "level": "High",
+          "score": 57.3
+        },
+        {
+          "region": "Mouth & Lips",
+          "level": "Moderate",
+          "score": 27.8
+        },
+        {
+          "region": "Cheeks & Jawline",
+          "level": "Low",
+          "score": 5.0
+        }
+      ],
+      "e_rationale": "The model detected high manipulation attention (97.2% synthetic probability) concentrated on the Nose & Central Midface. Neural activations reveal anomalous generative synthesis patterns, unnatural boundary blending, and abnormal frequency distributions distinct from authentic physical captures."
+    },
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.16.37 PM.jpeg",
+      "raw_full_no_exif": 0.0022,
+      "a_exif_full": 0.0022,
+      "backend_current": 0.9991,
+      "b1_mtcnn_crop_20pct": 0.9991,
+      "b2_kaggle_matched_crop": 0.9994,
+      "c1_full_256_jpeg": 0.0023,
+      "c2_kaggle_crop_256_jpeg": 0.9994,
+      "d_train_transform_on_backend_target": 0.9991,
+      "e_gradcam_regions": [
+        {
+          "region": "Forehead & Hairline",
+          "level": "Low",
+          "score": 7.3
+        },
+        {
+          "region": "Eyes & Periorbital Region",
+          "level": "Moderate",
+          "score": 35.2
+        },
+        {
+          "region": "Nose & Central Midface",
+          "level": "High",
+          "score": 62.8
+        },
+        {
+          "region": "Mouth & Lips",
+          "level": "Moderate",
+          "score": 40.2
+        },
+        {
+          "region": "Cheeks & Jawline",
+          "level": "Low",
+          "score": 8.4
+        }
+      ],
+      "e_rationale": "The model detected high manipulation attention (99.9% synthetic probability) concentrated on the Nose & Central Midface. Neural activations reveal anomalous generative synthesis patterns, unnatural boundary blending, and abnormal frequency distributions distinct from authentic physical captures."
+    },
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.16.59 PM.jpeg",
+      "raw_full_no_exif": 0.0017,
+      "a_exif_full": 0.0017,
+      "backend_current": 0.9994,
+      "b1_mtcnn_crop_20pct": 0.9994,
+      "b2_kaggle_matched_crop": 0.9993,
+      "c1_full_256_jpeg": 0.0015,
+      "c2_kaggle_crop_256_jpeg": 0.9994,
+      "d_train_transform_on_backend_target": 0.9994,
+      "e_gradcam_regions": [
+        {
+          "region": "Forehead & Hairline",
+          "level": "Low",
+          "score": 9.9
+        },
+        {
+          "region": "Eyes & Periorbital Region",
+          "level": "Moderate",
+          "score": 44.2
+        },
+        {
+          "region": "Nose & Central Midface",
+          "level": "High",
+          "score": 81.8
+        },
+        {
+          "region": "Mouth & Lips",
+          "level": "High",
+          "score": 53.5
+        },
+        {
+          "region": "Cheeks & Jawline",
+          "level": "Low",
+          "score": 7.7
+        }
+      ],
+      "e_rationale": "The model detected high manipulation attention (99.9% synthetic probability) concentrated on the Nose & Central Midface, Mouth & Lips. Neural activations reveal anomalous generative synthesis patterns, unnatural boundary blending, and abnormal frequency distributions distinct from authentic physical captures."
+    },
+    {
+      "filename": "WhatsApp Image 2026-11-28 at 12.20.35 PM.jpeg",
+      "raw_full_no_exif": 0.0197,
+      "a_exif_full": 0.0197,
+      "backend_current": 0.0188,
+      "b1_mtcnn_crop_20pct": 0.0188,
+      "b2_kaggle_matched_crop": 0.0197,
+      "c1_full_256_jpeg": 0.0168,
+      "c2_kaggle_crop_256_jpeg": 0.0168,
+      "d_train_transform_on_backend_target": 0.019,
+      "e_gradcam_regions": [
+        {
+          "region": "Forehead & Hairline",
+          "level": "Low",
+          "score": 9.7
+        },
+        {
+          "region": "Eyes & Periorbital Region",
+          "level": "Moderate",
+          "score": 39.9
+        },
+        {
+          "region": "Nose & Central Midface",
+          "level": "Moderate",
+          "score": 48.0
+        },
+        {
+          "region": "Mouth & Lips",
+          "level": "Moderate",
+          "score": 37.9
+        },
+        {
+          "region": "Cheeks & Jawline",
+          "level": "Low",
+          "score": 13.3
+        }
+      ],
+      "e_rationale": "Biometric integrity verified (98.1% authentic confidence). Model focus across Eyes & Periorbital Region, Nose & Central Midface, Mouth & Lips confirms coherent organic skin pores, natural light-reflection dynamics across the eyes/teeth, and uniform camera sensor noise without generative manipulation signatures."
+    }
+  ]
+}

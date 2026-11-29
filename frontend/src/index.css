@@ -3,19 +3,21 @@
 @tailwind utilities;
 
 :root {
-  --blue: #0F45E3;
-  --lime: #C8FF00;
-  --navy: #0B1A5C;
-  --paper: #FFF9F7;
-  --red: #FF4D4D;
-  --green: #1FD17A;
+  --color-onyx: #121214;
+  --color-chalk: #F2F1EE;
+  --color-violet: #7B4DFF;
 }
 
 @layer base {
+  *, ::before, ::after {
+    --tw-ring-offset-color: #121214;
+    --tw-ring-color: #7B4DFF;
+  }
+
   body {
-    background-color: var(--blue);
-    color: #FFFFFF;
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    background-color: var(--color-onyx);
+    color: var(--color-chalk);
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
@@ -23,43 +25,20 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Bricolage Grotesque', sans-serif;
     font-weight: 800;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
   }
-}
 
-/* Keyframe animations */
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
+  input::placeholder,
+  textarea::placeholder {
+    color: #F2F1EE !important;
+    opacity: 0.5 !important;
   }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes spin-badge {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 24s linear infinite;
-}
-
-.animate-spin-badge {
-  animation: spin-badge 14s linear infinite;
 }
 
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -68,60 +47,32 @@
 }
 
 .animate-fade-in {
-  animation: fade-in 0.2s ease-out;
+  animation: fade-in 240ms ease-out;
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #0F45E3;
+  outline: 2px solid var(--color-violet);
   outline-offset: 2px;
 }
 
-/* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none !important;
-    transform: none !important;
-  }
-  .animate-spin-badge {
+  .animate-fade-in {
     animation: none !important;
   }
 }
 
-/* Hard offset shadow helpers */
-.shadow-hard-navy {
-  box-shadow: 6px 6px 0px #0B1A5C;
-}
-
-.shadow-hard-navy-lg {
-  box-shadow: 8px 8px 0px #0B1A5C;
-}
-
-.shadow-hard-lime {
-  box-shadow: 4px 4px 0px #C8FF00;
-}
-
-/* Custom interactive button press effect */
-.btn-press {
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
-}
-.btn-press:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px #0B1A5C;
-}
-.btn-press:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0px 0px 0px #0B1A5C;
-}
-
-/* Custom scrollbars */
+/* Custom scrollbars strictly using the 3-color palette */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B1A5C;
+  background: var(--color-onyx);
 }
 ::-webkit-scrollbar-thumb {
-  background: #C8FF00;
-  border: 1px solid #0B1A5C;
+  background: color-mix(in srgb, var(--color-chalk) 25%, transparent);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-violet);
 }

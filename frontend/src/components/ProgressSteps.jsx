@@ -24,42 +24,42 @@ export default function ProgressSteps({ previewUrl, onCancel }) {
   }, [])
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 sm:p-7 max-w-md mx-auto shadow-subtle animate-fade-in text-center">
-      {/* Thumbnail Preview */}
+    <div className="bg-chalk/5 border border-chalk/15 rounded-xl p-6 sm:p-7 max-w-md mx-auto shadow-panel text-center text-chalk">
+      {/* Thumbnail Preview with thin violet border & glow */}
       {previewUrl && (
-        <div className="w-16 h-16 mx-auto rounded-lg overflow-hidden border border-border bg-surface-subtle mb-4">
+        <div className="w-16 h-16 mx-auto rounded-lg overflow-hidden border border-violet/40 shadow-violet-glow bg-onyx mb-4">
           <img src={previewUrl} alt="Target" className="w-full h-full object-cover" />
         </div>
       )}
 
-      <h3 className="font-semibold text-sm text-text mb-1">
+      <h3 className="font-heading font-bold text-base sm:text-lg text-chalk mb-1">
         Executing forensic pipeline
       </h3>
-      <p className="text-xs text-text-muted mb-5">
+      <p className="text-xs font-mono text-chalk/70 mb-5">
         Multi-domain spectral and spatial analysis in progress.
       </p>
 
       {/* Checklist */}
-      <div className="space-y-2.5 text-left max-w-xs mx-auto mb-5">
+      <div className="space-y-3 text-left max-w-sm mx-auto mb-5 font-mono text-xs">
         {STEPS.map((step) => {
           const isDone = currentStep > step.id
           const isCurrent = currentStep === step.id
 
           return (
-            <div key={step.id} className="flex items-center gap-2.5 text-xs">
+            <div key={step.id} className="flex items-center gap-3">
               <div
-                className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-[10px] font-mono transition-colors ${
+                className={`w-5 h-5 rounded flex items-center justify-center shrink-0 text-[10px] font-mono transition-colors ${
                   isDone
-                    ? 'bg-verdict-real text-white'
+                    ? 'bg-violet text-chalk font-bold shadow-violet-glow'
                     : isCurrent
-                    ? 'bg-text text-white'
-                    : 'bg-surface-subtle text-text-muted border border-border'
+                    ? 'bg-chalk text-onyx font-bold'
+                    : 'bg-chalk/10 text-chalk/50 border border-chalk/15'
                 }`}
               >
                 {isDone ? (
-                  <Check className="w-3 h-3" strokeWidth={2.5} />
+                  <Check className="w-3 h-3 stroke-[3]" />
                 ) : isCurrent ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
+                  <Loader2 className="w-3 h-3 animate-spin stroke-[2.5]" />
                 ) : (
                   step.id
                 )}
@@ -67,10 +67,10 @@ export default function ProgressSteps({ previewUrl, onCancel }) {
               <span
                 className={`transition-colors ${
                   isDone
-                    ? 'text-text'
+                    ? 'text-chalk'
                     : isCurrent
-                    ? 'text-text font-medium'
-                    : 'text-text-muted/60'
+                    ? 'text-chalk font-bold'
+                    : 'text-chalk/50'
                 }`}
               >
                 {step.label}
@@ -84,7 +84,7 @@ export default function ProgressSteps({ previewUrl, onCancel }) {
       {onCancel && (
         <button
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-text-muted hover:text-text hover:bg-surface-subtle transition-colors focus-ring"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono text-chalk/70 hover:text-chalk hover:bg-chalk/10 transition-colors focus-ring border border-chalk/15"
         >
           <X className="w-3.5 h-3.5" />
           Cancel analysis
