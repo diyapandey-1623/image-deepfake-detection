@@ -3,6 +3,7 @@ Model: dima806/deepfake_vs_real_image_detection (ViTForImageClassification)
 """
 
 import os
+import io
 import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import time
@@ -12,6 +13,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from PIL import Image
 
 import torch
 import torch.nn as nn
@@ -29,13 +31,37 @@ def set_seed(seed=42):
     return seed_everything(seed)
 
 
-def get_transforms():
-    train_transform = transforms.Compose([
+class JpegCompressionTransform:
+    """Simulates social media recompression artifacts to prevent frequency overfitting."""
+    def __init__(self, quality_range=(70, 95), p=0.35):
+        self.quality_range = quality_range
+        self.p = p
+
+    def __call__(self, img):
+        if random.random() < self.p:
+            q = random.randint(*self.quality_range)
+            buf = io.BytesIO()
+            img.save(buf, format='JPEG', quality=q)
+            buf.seek(0)
+            return Image.open(buf).convert('RGB')
+        return img
+
+
+def get_transforms(augment: bool = False):
+    transform_list = [
         transforms.Resize((224, 224), interpolation=transforms.InterpolationMode.BILINEAR),
         transforms.RandomHorizontalFlip(p=0.5),
+    ]
+    if augment:
+        transform_list.extend([
+            transforms.ColorJitter(brightness=0.1, contrast=0.1, saturation=0.05),
+            JpegCompressionTransform(quality_range=(70, 95), p=0.35),
+        ])
+    transform_list.extend([
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5])
     ])
+    train_transform = transforms.Compose(transform_list)
     return train_transform, get_vit_transform()
 
 
@@ -129,6 +155,8 @@ def main():
     parser.add_argument('--batch_size', type=int, default=None, help="Batch size (auto-configured if not specified)")
     parser.add_argument('--lr', type=float, default=2e-5, help="Learning rate")
     parser.add_argument('--seed', type=int, default=42, help="Random seed")
+    parser.add_argument('--balanced', action='store_true', help="Use class weighting to handle class imbalance")
+    parser.add_argument('--augment', action='store_true', help="Apply JPEG compression and color jitter augmentations")
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -142,12 +170,12 @@ def main():
         batch_size = 32 if device.type == 'cuda' else 8
     else:
         batch_size = args.batch_size
-    print(f"[Config] Batch size: {batch_size} | Epochs: {args.epochs} | Learning rate: {args.lr}")
+    print(f"[Config] Batch size: {batch_size} | Epochs: {args.epochs} | Learning rate: {args.lr} | Balanced: {args.balanced} | Augment: {args.augment}")
 
     train_dir = os.path.join(args.data_dir, 'train')
     valid_dir = os.path.join(args.data_dir, 'valid')
 
-    train_transform, eval_transform = get_transforms()
+    train_transform, eval_transform = get_transforms(augment=args.augment)
     train_dataset = RealFakeDataset(train_dir, transform=train_transform)
     valid_dataset = RealFakeDataset(valid_dir, transform=eval_transform)
 
@@ -168,7 +196,14 @@ def main():
     model.config.label2id = LABEL_TO_IDX
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
-    criterion = nn.CrossEntropyLoss()
+    if args.balanced:
+        labels = [lbl for _, lbl in train_dataset.samples]
+        n_real = sum(1 for l in labels if l == 0)
+        n_fake = sum(1 for l in labels if l == 1)
+        weights = torch.tensor([n_fake / max(1, n_real), 1.0], dtype=torch.float32).to(device)
+        criterion = nn.CrossEntropyLoss(weight=weights)
+    else:
+        criterion = nn.CrossEntropyLoss()
 
     history = {'train_loss': [], 'train_acc': [], 'val_loss': [], 'val_acc': []}
     best_val_acc = -1.0

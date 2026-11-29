@@ -19,6 +19,7 @@ import joblib
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import SVC
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (
     accuracy_score,
@@ -77,16 +78,13 @@ class ClassicalForensicBaseline:
                 random_state=random_state
             )
         elif self.model_type == "svm":
-            import warnings
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", category=FutureWarning)
-                self.model = SVC(
-                    kernel="rbf",
-                    C=1.0,
-                    probability=True,
-                    class_weight="balanced",
-                    random_state=random_state
-                )
+            base_svm = SVC(
+                kernel="rbf",
+                C=1.0,
+                class_weight="balanced",
+                random_state=random_state
+            )
+            self.model = CalibratedClassifierCV(estimator=base_svm)
         else:
             raise ValueError(f"Unknown model_type: {model_type}. Expected 'rf' or 'svm'.")
 

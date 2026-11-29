@@ -100,9 +100,12 @@ async def lifespan(app: FastAPI):
     app.state.model = _init_model()
     gc.collect()
     print(f"[Startup] Ready. LOW_MEMORY_MODE={low_memory}")
-    keep_alive_task = asyncio.create_task(_keep_alive())
+    keep_alive_task = None
+    if os.environ.get("RENDER_EXTERNAL_URL"):
+        keep_alive_task = asyncio.create_task(_keep_alive())
     yield
-    keep_alive_task.cancel()
+    if keep_alive_task:
+        keep_alive_task.cancel()
     app.state.model = None
     app.state.mtcnn = None
 

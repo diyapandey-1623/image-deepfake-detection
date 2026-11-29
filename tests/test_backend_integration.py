@@ -108,6 +108,15 @@ class TestApiPipeline:
         assert body["status"] == "healthy"
         assert body["model_backend"] in ("huggingface", "custom_pytorch")
 
+    def test_sample_endpoint(self, client):
+        for kind in ("real", "fake"):
+            res = client.get(f"/api/sample/{kind}")
+            assert res.status_code == 200
+            assert res.headers["content-type"] == "image/jpeg"
+
+        bad = client.get("/api/sample/invalid")
+        assert bad.status_code == 400
+
     def test_analyze_history_and_pdf_flow(self, client, sample_image_bytes):
         res = client.post(
             "/api/analyze",
