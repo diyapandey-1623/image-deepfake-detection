@@ -4,7 +4,9 @@ backend/main.py
 FastAPI REST Application for Deepfake Detection & Facial Forensics.
 """
 
+import asyncio
 import io
+import os
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -61,6 +63,22 @@ def _init_model() -> BaseDeepfakeModel:
         ) from exc
 
 
+async def _keep_alive():
+    """Ping own public URL every 14 min to prevent Render free-tier spin-down."""
+    url = os.environ.get("RENDER_EXTERNAL_URL")
+    if not url:
+        return
+    import httpx
+    async with httpx.AsyncClient() as client:
+        while True:
+            await asyncio.sleep(840)
+            try:
+                resp = await client.get(f"{url}/health", timeout=10)
+                print(f"[KeepAlive] pinged {url}/health → {resp.status_code}")
+            except Exception as exc:
+                print(f"[KeepAlive] ping failed: {exc}")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from src.seed import seed_everything
@@ -70,7 +88,9 @@ async def lifespan(app: FastAPI):
     init_db()
     app.state.mtcnn = _init_mtcnn()
     app.state.model = _init_model()
+    keep_alive_task = asyncio.create_task(_keep_alive())
     yield
+    keep_alive_task.cancel()
     app.state.model = None
     app.state.mtcnn = None
 
