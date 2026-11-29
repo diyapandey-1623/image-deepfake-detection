@@ -6,7 +6,14 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# Stage 2: Python backend + built frontend
+# Stage 2: Pre-convert model to sharded fp16 (build-time only)
+FROM python:3.11-slim AS model-convert
+RUN pip install --no-cache-dir torch --extra-index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir transformers safetensors
+COPY scripts/convert_model.py /convert_model.py
+RUN python /convert_model.py
+
+# Stage 3: Python backend + built frontend + pre-converted model
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -27,6 +34,7 @@ COPY backend/ /app/backend/
 COPY src/ /app/src/
 COPY scripts/ /app/scripts/
 COPY --from=frontend-build /app/frontend/dist /app/frontend/dist
+COPY --from=model-convert /app/models/vit_fp16 /app/models/vit_fp16
 
 # Minimize memory for 512MB Render free tier
 ENV MALLOC_ARENA_MAX=2

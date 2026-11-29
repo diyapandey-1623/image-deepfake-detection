@@ -186,22 +186,33 @@ class HuggingFaceModel(BaseDeepfakeModel):
 
     def __init__(self, model_id: str = MODEL_ID, device: str = DEVICE):
         super().__init__(model_name=model_id, device=device)
-        print(f"[Model Loader] Loading Hugging Face model: '{model_id}' on {self.device}...")
 
         from transformers import AutoImageProcessor, AutoModelForImageClassification
+        import os
+
+        local_model_dir = os.path.join(os.path.dirname(__file__), "..", "..", "models", "vit_fp16")
+        local_model_dir = os.path.normpath(local_model_dir)
 
         try:
-            try:
-                self.processor = AutoImageProcessor.from_pretrained(model_id, local_files_only=True)
+            if os.path.isdir(local_model_dir):
+                print(f"[Model Loader] Loading pre-converted fp16 model from '{local_model_dir}'...")
+                self.processor = AutoImageProcessor.from_pretrained(local_model_dir)
                 self.model = AutoModelForImageClassification.from_pretrained(
-                    model_id, local_files_only=True,
-                    torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                    local_model_dir, torch_dtype=torch.float16, low_cpu_mem_usage=True,
                 ).to(self.device)
-            except Exception:
-                self.processor = AutoImageProcessor.from_pretrained(model_id)
-                self.model = AutoModelForImageClassification.from_pretrained(
-                    model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True,
-                ).to(self.device)
+            else:
+                print(f"[Model Loader] Loading Hugging Face model: '{model_id}' on {self.device}...")
+                try:
+                    self.processor = AutoImageProcessor.from_pretrained(model_id, local_files_only=True)
+                    self.model = AutoModelForImageClassification.from_pretrained(
+                        model_id, local_files_only=True,
+                        torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                    ).to(self.device)
+                except Exception:
+                    self.processor = AutoImageProcessor.from_pretrained(model_id)
+                    self.model = AutoModelForImageClassification.from_pretrained(
+                        model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                    ).to(self.device)
             self.model.eval()
             gc.collect()
         except Exception as exc:
