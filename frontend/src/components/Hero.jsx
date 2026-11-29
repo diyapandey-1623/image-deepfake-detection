@@ -130,8 +130,8 @@ export default function Hero() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Column: Headline, Description, Liquid CTA & Capabilities */}
-          <div className="lg:col-span-6 space-y-6 sm:space-y-8 pt-2 sm:pt-4">
-            <h1 className="font-heading font-extrabold text-5xl sm:text-6xl lg:text-7xl tracking-tight leading-[0.98] text-chalk">
+          <div className="lg:col-span-6 space-y-7 sm:space-y-9 pt-2 sm:pt-4">
+            <h1 className="font-heading font-extrabold text-6xl sm:text-7xl lg:text-8xl tracking-tight leading-[0.95] sm:leading-[0.93] text-chalk">
               <span className="block">
                 Faces can{' '}
                 <span className="relative inline-block">
@@ -146,10 +146,6 @@ export default function Hero() {
                 </span>
               </span>
             </h1>
-
-            <p className="font-serif italic text-2xl sm:text-3xl text-chalk/90 max-w-xl leading-snug">
-              We inspect facial crops, EXIF metadata, and Grad-CAM attention to estimate whether a portrait looks authentic or synthetic.
-            </p>
 
             {/* Primary Electric Violet LiquidButton CTA + Smooth-scroll Link */}
             <div className="pt-2 flex flex-wrap items-center gap-5">
