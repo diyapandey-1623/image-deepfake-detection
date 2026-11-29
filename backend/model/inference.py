@@ -146,6 +146,21 @@ class BaseDeepfakeModel(ABC):
     ) -> Tuple[Optional[str], List[Dict[str, Any]], str]:
         pass
 
+    def predict_with_heatmap(self, image: Image.Image) -> Dict[str, Any]:
+        """Prediction plus heatmap; backends that can share one forward pass override this."""
+        pred = self.predict(image)
+        verdict = get_verdict(pred["fake_probability"])
+        heatmap_b64, regional_influence, rationale = self.generate_heatmap_and_regions(
+            image, verdict=verdict, fake_prob=pred["fake_probability"],
+        )
+        return {
+            **pred,
+            "verdict": verdict,
+            "heatmap_base64": heatmap_b64,
+            "regional_influence": regional_influence,
+            "forensic_rationale": rationale,
+        }
+
     def _render_cam_overlay_and_regions(
         self,
         grayscale_cam: np.ndarray,
@@ -255,64 +270,102 @@ class HuggingFaceModel(BaseDeepfakeModel):
             "model_name": self.model_name,
         }
 
+    def _grad_cam(self, image: Image.Image) -> Tuple[np.ndarray, torch.Tensor]:
+        """Return (grayscale_cam, logits) from one forward pass plus a partial backward pass."""
+        from pytorch_grad_cam import GradCAM
+        from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
+
+        input_tensor = self.processor(images=image, return_tensors="pt")["pixel_values"].to(self.device)
+
+        reshape_transform = None
+        if hasattr(self.model, "vit"):
+            def reshape_transform(tensor, height=14, width=14):
+                result = tensor[:, 1:, :].reshape(tensor.size(0), height, width, tensor.size(2)).float()
+                return result.transpose(2, 3).transpose(1, 2)
+
+            if hasattr(self.model.vit, "layers"):
+                target_layers = [self.model.vit.layers[-1].layernorm_before]
+            elif hasattr(self.model.vit, "encoder") and hasattr(self.model.vit.encoder, "layer"):
+                target_layers = [self.model.vit.encoder.layer[-1].layernorm_before]
+            else:
+                target_layers = [self.model.vit.layernorm]
+            cam_model = ViTWrapper(self.model)
+        else:
+            conv_layers = [m for m in self.model.modules() if isinstance(m, nn.Conv2d)]
+            if not conv_layers:
+                raise RuntimeError("Grad-CAM target layer unavailable.")
+            target_layers = [conv_layers[-1]]
+            cam_model = self.model
+
+        # Only the target layer needs grad: backward then stops there and no per-weight
+        # gradients are allocated, which keeps Grad-CAM within a 512MB instance.
+        self.model.requires_grad_(False)
+        for layer in target_layers:
+            layer.requires_grad_(True)
+        try:
+            with GradCAM(model=cam_model, target_layers=target_layers, reshape_transform=reshape_transform) as cam:
+                grayscale_cam = cam(
+                    input_tensor=input_tensor,
+                    targets=[ClassifierOutputTarget(self.fake_label_id)],
+                )[0]
+                logits = cam.outputs.detach()
+        finally:
+            self.model.requires_grad_(False)
+            self.model.zero_grad(set_to_none=True)
+            del input_tensor
+            gc.collect()
+        return grayscale_cam, logits
+
     def generate_heatmap_and_regions(
         self,
         image: Image.Image,
         verdict: str = "real",
         fake_prob: float = 0.5,
     ) -> Tuple[Optional[str], List[Dict[str, Any]], str]:
+        if image.mode != "RGB":
+            image = image.convert("RGB")
         try:
-            from pytorch_grad_cam import GradCAM
-            from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
-
-            if image.mode != "RGB":
-                image = image.convert("RGB")
-
-            input_tensor = self.processor(images=image, return_tensors="pt")["pixel_values"].to(self.device)
-
-            reshape_transform = None
-            if hasattr(self.model, "vit"):
-                def reshape_transform(tensor, height=14, width=14):
-                    result = tensor[:, 1:, :].reshape(tensor.size(0), height, width, tensor.size(2)).float()
-                    return result.transpose(2, 3).transpose(1, 2)
-
-                if hasattr(self.model.vit, "layers"):
-                    target_layers = [self.model.vit.layers[-1].layernorm_before]
-                elif hasattr(self.model.vit, "encoder") and hasattr(self.model.vit.encoder, "layer"):
-                    target_layers = [self.model.vit.encoder.layer[-1].layernorm_before]
-                else:
-                    target_layers = [self.model.vit.layernorm]
-                cam_model = ViTWrapper(self.model)
-            else:
-                conv_layers = [m for m in self.model.modules() if isinstance(m, nn.Conv2d)]
-                if not conv_layers:
-                    return None, [], "Grad-CAM target layer unavailable."
-                target_layers = [conv_layers[-1]]
-                cam_model = self.model
-
-            # Only the target layer needs grad: backward then stops there and no per-weight
-            # gradients are allocated, which keeps Grad-CAM within a 512MB instance.
-            self.model.requires_grad_(False)
-            for layer in target_layers:
-                layer.requires_grad_(True)
-            try:
-                with GradCAM(model=cam_model, target_layers=target_layers, reshape_transform=reshape_transform) as cam:
-                    grayscale_cam = cam(
-                        input_tensor=input_tensor,
-                        targets=[ClassifierOutputTarget(self.fake_label_id)],
-                    )[0]
-            finally:
-                self.model.requires_grad_(False)
-                self.model.zero_grad(set_to_none=True)
-                del input_tensor
-                gc.collect()
-
+            grayscale_cam, _ = self._grad_cam(image)
             return self._render_cam_overlay_and_regions(grayscale_cam, image, verdict, fake_prob)
         except Exception as exc:
             print(f"[Grad-CAM Error] {exc}")
             gc.collect()
             regional_influence, rationale = _estimated_regions(verdict, fake_prob)
             return None, regional_influence, rationale
+
+    def predict_with_heatmap(self, image: Image.Image) -> Dict[str, Any]:
+        if image.mode != "RGB":
+            image = image.convert("RGB")
+        try:
+            grayscale_cam, logits = self._grad_cam(image)
+        except Exception as exc:
+            print(f"[Grad-CAM Error] {exc}")
+            gc.collect()
+            fake_prob = self.predict(image)["fake_probability"]
+            verdict = get_verdict(fake_prob)
+            regional_influence, rationale = _estimated_regions(verdict, fake_prob)
+            return {
+                "fake_probability": fake_prob,
+                "verdict": verdict,
+                "model_name": self.model_name,
+                "heatmap_base64": None,
+                "regional_influence": regional_influence,
+                "forensic_rationale": rationale,
+            }
+
+        fake_prob = round(float(torch.softmax(logits, dim=-1)[0][self.fake_label_id].item()), 4)
+        verdict = get_verdict(fake_prob)
+        heatmap_b64, regional_influence, rationale = self._render_cam_overlay_and_regions(
+            grayscale_cam, image, verdict, fake_prob,
+        )
+        return {
+            "fake_probability": fake_prob,
+            "verdict": verdict,
+            "model_name": self.model_name,
+            "heatmap_base64": heatmap_b64,
+            "regional_influence": regional_influence,
+            "forensic_rationale": rationale,
+        }
 
 
 class CustomPyTorchModel(BaseDeepfakeModel):

@@ -237,7 +237,6 @@ def analyze_image(file: UploadFile = File(...)):
             face_crops_with_bbox, face_detected = [], False
 
         faces_results: List[FaceDetectionResult] = []
-        primary_target_image: Image.Image = pil_image
 
         if face_detected and face_crops_with_bbox:
             face_crops_with_bbox.sort(key=lambda c: c[1][2] * c[1][3], reverse=True)
@@ -249,21 +248,20 @@ def analyze_image(file: UploadFile = File(...)):
             use_full_for_primary = bbox_area_ratio > 0.55
             primary_target_image = pil_image if use_full_for_primary else primary_crop
 
-            for idx, (crop_img, bbox) in enumerate(face_crops_with_bbox):
-                eval_img = pil_image if (use_full_for_primary and idx == 0) else crop_img
-                pred = model.predict(eval_img)
+            # The primary face's prediction and heatmap come from a single forward pass
+            primary = model.predict_with_heatmap(primary_target_image)
+            faces_results.append(FaceDetectionResult(bbox=primary_bbox, fake_probability=primary["fake_probability"]))
+            for crop_img, bbox in face_crops_with_bbox[1:]:
+                pred = model.predict(crop_img)
                 faces_results.append(FaceDetectionResult(bbox=bbox, fake_probability=pred["fake_probability"]))
-            overall_fake_prob = faces_results[0].fake_probability
         else:
-            overall_fake_prob = model.predict(pil_image)["fake_probability"]
+            primary = model.predict_with_heatmap(pil_image)
 
+        overall_fake_prob = primary["fake_probability"]
         verdict = get_verdict(overall_fake_prob)
-        gc.collect()
-        heatmap_base64, regional_influence, forensic_rationale = model.generate_heatmap_and_regions(
-            primary_target_image,
-            verdict=verdict,
-            fake_prob=overall_fake_prob,
-        )
+        heatmap_base64 = primary["heatmap_base64"]
+        regional_influence = primary["regional_influence"]
+        forensic_rationale = primary["forensic_rationale"]
 
         processing_time_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
         report_id = f"rep_{uuid.uuid4().hex[:12]}"
