@@ -90,12 +90,13 @@ async def lifespan(app: FastAPI):
     init_db()
     if low_memory:
         app.state.mtcnn = None
-        print("[Startup] LOW_MEMORY_MODE: skipping MTCNN to save RAM")
+        print("[Startup] LOW_MEMORY_MODE: MTCNN will lazy-load on first request")
     else:
         app.state.mtcnn = _init_mtcnn()
     gc.collect()
     app.state.model = _init_model()
     gc.collect()
+    print(f"[Startup] Ready. LOW_MEMORY_MODE={low_memory}")
     keep_alive_task = asyncio.create_task(_keep_alive())
     yield
     keep_alive_task.cancel()
@@ -212,25 +213,21 @@ def analyze_image(file: UploadFile = File(...)):
 
         # Apply EXIF orientation before RGB conversion so portrait camera/phone photos aren't fed sideways
         pil_image = ImageOps.exif_transpose(raw_image).convert("RGB")
-        max_dim = 512 if os.environ.get("LOW_MEMORY_MODE", "").lower() in ("1", "true", "yes") else 1024
-        if max(pil_image.size) > max_dim:
-            pil_image.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+        if max(pil_image.size) > 1024:
+            pil_image.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
             norm_buf = io.BytesIO()
-            pil_image.save(norm_buf, format="JPEG", quality=85)
+            pil_image.save(norm_buf, format="JPEG", quality=90)
             norm_buf.seek(0)
             pil_image = Image.open(norm_buf).convert("RGB")
 
-        if mtcnn is not None:
-            try:
-                face_crops_with_bbox, face_detected = detect_and_crop_faces(
-                    pil_image,
-                    mtcnn,
-                    margin_percent=FACE_MARGIN_PERCENT,
-                )
-            except Exception as exc:
-                print(f"[Face Detection Error] {exc}")
-                face_crops_with_bbox, face_detected = [], False
-        else:
+        try:
+            face_crops_with_bbox, face_detected = detect_and_crop_faces(
+                pil_image,
+                mtcnn,
+                margin_percent=FACE_MARGIN_PERCENT,
+            )
+        except Exception as exc:
+            print(f"[Face Detection Error] {exc}")
             face_crops_with_bbox, face_detected = [], False
 
         faces_results: List[FaceDetectionResult] = []
