@@ -131,7 +131,7 @@ export default function Result() {
       <VerdictCard result={result} />
 
       {/* 2. Visual Inspection & Grad-CAM Heatmap Side-by-Side */}
-      <ImageCompare originalUrl={previewUrl} heatmapUrl={result.heatmap_url} />
+      <ImageCompare originalUrl={previewUrl} heatmapUrl={result.heatmap_base64} />
 
       {/* 3. Decision Rationale & Regional Facial Influence */}
       <ReasonsList result={result} />
