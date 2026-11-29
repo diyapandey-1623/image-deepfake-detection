@@ -181,6 +181,20 @@ class ViTWrapper(nn.Module):
         return self.hf_model(x).logits
 
 
+class _UpcastToFloat32(nn.Module):
+    def forward(self, weight):
+        return weight.float()
+
+
+def _compute_in_fp32(model: nn.Module) -> None:
+    """Keep fp16 weights in RAM but upcast each one at use: CPU fp16 kernels are ~10x slower than fp32."""
+    from torch.nn.utils import parametrize
+
+    for module in list(model.modules()):
+        for name, _ in list(module.named_parameters(recurse=False)):
+            parametrize.register_parametrization(module, name, _UpcastToFloat32(), unsafe=True)
+
+
 class HuggingFaceModel(BaseDeepfakeModel):
     """Hugging Face image classification loader with dynamic id2label resolution."""
 
@@ -214,6 +228,7 @@ class HuggingFaceModel(BaseDeepfakeModel):
                         model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True,
                     ).to(self.device)
             self.model.eval()
+            _compute_in_fp32(self.model)
             gc.collect()
         except Exception as exc:
             raise RuntimeError(f"Failed to load Hugging Face model '{model_id}': {exc}") from exc
@@ -227,9 +242,9 @@ class HuggingFaceModel(BaseDeepfakeModel):
             image = image.convert("RGB")
 
         inputs = self.processor(images=image, return_tensors="pt")
-        inputs = {k: v.to(dtype=torch.float16, device=self.device) if v.is_floating_point() else v.to(self.device) for k, v in inputs.items()}
+        inputs = {k: v.to(self.device) for k, v in inputs.items()}
         with torch.inference_mode():
-            probs = torch.softmax(self.model(**inputs).logits.float(), dim=-1)[0]
+            probs = torch.softmax(self.model(**inputs).logits, dim=-1)[0]
 
         fake_prob = float(probs[self.fake_label_id].item())
         del inputs, probs
@@ -253,10 +268,7 @@ class HuggingFaceModel(BaseDeepfakeModel):
             if image.mode != "RGB":
                 image = image.convert("RGB")
 
-            dtype = next(self.model.parameters()).dtype
-            input_tensor = self.processor(images=image, return_tensors="pt")["pixel_values"].to(
-                device=self.device, dtype=dtype,
-            )
+            input_tensor = self.processor(images=image, return_tensors="pt")["pixel_values"].to(self.device)
 
             reshape_transform = None
             if hasattr(self.model, "vit"):
