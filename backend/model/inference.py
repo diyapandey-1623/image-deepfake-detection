@@ -246,13 +246,6 @@ class HuggingFaceModel(BaseDeepfakeModel):
         verdict: str = "real",
         fake_prob: float = 0.5,
     ) -> Tuple[Optional[str], List[Dict[str, Any]], str]:
-        import os
-        low_memory = os.environ.get("LOW_MEMORY_MODE", "").lower() in ("1", "true", "yes")
-
-        if low_memory:
-            regional_influence, rationale = _estimated_regions(verdict, fake_prob)
-            return None, regional_influence, rationale
-
         try:
             from pytorch_grad_cam import GradCAM
             from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
@@ -260,12 +253,15 @@ class HuggingFaceModel(BaseDeepfakeModel):
             if image.mode != "RGB":
                 image = image.convert("RGB")
 
-            self.model.float()
-            input_tensor = self.processor(images=image, return_tensors="pt").to(self.device)["pixel_values"]
+            dtype = next(self.model.parameters()).dtype
+            input_tensor = self.processor(images=image, return_tensors="pt")["pixel_values"].to(
+                device=self.device, dtype=dtype,
+            )
 
+            reshape_transform = None
             if hasattr(self.model, "vit"):
                 def reshape_transform(tensor, height=14, width=14):
-                    result = tensor[:, 1:, :].reshape(tensor.size(0), height, width, tensor.size(2))
+                    result = tensor[:, 1:, :].reshape(tensor.size(0), height, width, tensor.size(2)).float()
                     return result.transpose(2, 3).transpose(1, 2)
 
                 if hasattr(self.model.vit, "layers"):
@@ -274,27 +270,34 @@ class HuggingFaceModel(BaseDeepfakeModel):
                     target_layers = [self.model.vit.encoder.layer[-1].layernorm_before]
                 else:
                     target_layers = [self.model.vit.layernorm]
-
-                cam = GradCAM(model=ViTWrapper(self.model), target_layers=target_layers, reshape_transform=reshape_transform)
+                cam_model = ViTWrapper(self.model)
             else:
                 conv_layers = [m for m in self.model.modules() if isinstance(m, nn.Conv2d)]
                 if not conv_layers:
                     return None, [], "Grad-CAM target layer unavailable."
-                cam = GradCAM(model=self.model, target_layers=[conv_layers[-1]])
+                target_layers = [conv_layers[-1]]
+                cam_model = self.model
 
-            grayscale_cam = cam(
-                input_tensor=input_tensor,
-                targets=[ClassifierOutputTarget(self.fake_label_id)],
-            )[0]
-
-            del cam, input_tensor
-            self.model.half()
-            gc.collect()
+            # Only the target layer needs grad: backward then stops there and no per-weight
+            # gradients are allocated, which keeps Grad-CAM within a 512MB instance.
+            self.model.requires_grad_(False)
+            for layer in target_layers:
+                layer.requires_grad_(True)
+            try:
+                with GradCAM(model=cam_model, target_layers=target_layers, reshape_transform=reshape_transform) as cam:
+                    grayscale_cam = cam(
+                        input_tensor=input_tensor,
+                        targets=[ClassifierOutputTarget(self.fake_label_id)],
+                    )[0]
+            finally:
+                self.model.requires_grad_(False)
+                self.model.zero_grad(set_to_none=True)
+                del input_tensor
+                gc.collect()
 
             return self._render_cam_overlay_and_regions(grayscale_cam, image, verdict, fake_prob)
         except Exception as exc:
             print(f"[Grad-CAM Error] {exc}")
-            self.model.half()
             gc.collect()
             regional_influence, rationale = _estimated_regions(verdict, fake_prob)
             return None, regional_influence, rationale
