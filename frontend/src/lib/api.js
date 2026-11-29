@@ -7,7 +7,7 @@ import { MOCK_RESULTS, MOCK_HISTORY } from '../mocks/mockResult'
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://127.0.0.1:8000')
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
-const REQUEST_TIMEOUT_MS = 30000
+const REQUEST_TIMEOUT_MS = 90000
 
 const sessionReportCache = new Map()
 
@@ -79,7 +79,7 @@ export async function analyzeImage(file, options = {}) {
       if (options.signal?.aborted) {
         throw err
       }
-      throw new Error('Analysis timed out after 30 seconds. Please try again with a smaller image.')
+      throw new Error(`Analysis timed out after ${REQUEST_TIMEOUT_MS / 1000} seconds. Please try again with a smaller image.`)
     }
     if (isNetworkError(err)) {
       throw new Error("Can't reach the server, please verify the backend is running.")
