@@ -64,20 +64,32 @@ def _init_model() -> BaseDeepfakeModel:
         ) from exc
 
 
+KEEP_ALIVE_INTERVAL_S = 300
+KEEP_ALIVE_RETRY_S = 30
+
+
 async def _keep_alive():
-    """Ping own public URL every 14 min to prevent Render free-tier spin-down."""
+    """Ping own public URL so Render's free tier never sees 15 idle minutes and spins down.
+
+    Pings go through the public URL because only traffic via Render's proxy resets the idle timer.
+    A 5-minute interval with quick retries means a couple of failed pings still stay well inside 15 minutes.
+    """
     url = os.environ.get("RENDER_EXTERNAL_URL")
     if not url:
         return
     import httpx
     async with httpx.AsyncClient() as client:
+        delay = KEEP_ALIVE_INTERVAL_S
         while True:
-            await asyncio.sleep(840)
+            await asyncio.sleep(delay)
             try:
-                resp = await client.get(f"{url}/health", timeout=10)
-                print(f"[KeepAlive] pinged {url}/health → {resp.status_code}")
+                resp = await client.get(f"{url}/health", timeout=20)
+                resp.raise_for_status()
+                print(f"[KeepAlive] pinged {url}/health -> {resp.status_code}")
+                delay = KEEP_ALIVE_INTERVAL_S
             except Exception as exc:
-                print(f"[KeepAlive] ping failed: {exc}")
+                print(f"[KeepAlive] ping failed, retrying in {KEEP_ALIVE_RETRY_S}s: {exc!r}")
+                delay = KEEP_ALIVE_RETRY_S
 
 
 @asynccontextmanager
