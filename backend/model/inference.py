@@ -193,11 +193,17 @@ class HuggingFaceModel(BaseDeepfakeModel):
         try:
             try:
                 self.processor = AutoImageProcessor.from_pretrained(model_id, local_files_only=True)
-                self.model = AutoModelForImageClassification.from_pretrained(model_id, local_files_only=True, torch_dtype=torch.float16).to(self.device)
+                self.model = AutoModelForImageClassification.from_pretrained(
+                    model_id, local_files_only=True,
+                    torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                ).to(self.device)
             except Exception:
                 self.processor = AutoImageProcessor.from_pretrained(model_id)
-                self.model = AutoModelForImageClassification.from_pretrained(model_id, torch_dtype=torch.float16).to(self.device)
+                self.model = AutoModelForImageClassification.from_pretrained(
+                    model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True,
+                ).to(self.device)
             self.model.eval()
+            gc.collect()
         except Exception as exc:
             raise RuntimeError(f"Failed to load Hugging Face model '{model_id}': {exc}") from exc
 

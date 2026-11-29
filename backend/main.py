@@ -85,10 +85,17 @@ async def lifespan(app: FastAPI):
     from src.seed import seed_everything
     seed_everything(42)
 
-    print(f"[Startup] Backend={MODEL_BACKEND} | Model={MODEL_ID} | Device={DEVICE}")
+    low_memory = os.environ.get("LOW_MEMORY_MODE", "").lower() in ("1", "true", "yes")
+    print(f"[Startup] Backend={MODEL_BACKEND} | Model={MODEL_ID} | Device={DEVICE} | LowMem={low_memory}")
     init_db()
-    app.state.mtcnn = _init_mtcnn()
+    if low_memory:
+        app.state.mtcnn = None
+        print("[Startup] LOW_MEMORY_MODE: skipping MTCNN to save RAM")
+    else:
+        app.state.mtcnn = _init_mtcnn()
+    gc.collect()
     app.state.model = _init_model()
+    gc.collect()
     keep_alive_task = asyncio.create_task(_keep_alive())
     yield
     keep_alive_task.cancel()
@@ -200,25 +207,30 @@ def analyze_image(file: UploadFile = File(...)):
         # Inspect EXIF/metadata and ELA on the unresized original before RGB conversion/downscaling
         _, meta_flags = check_metadata(raw_image)
         ela_flag, _ = check_ela(raw_image, quality=90)
+        del contents
+        gc.collect()
 
         # Apply EXIF orientation before RGB conversion so portrait camera/phone photos aren't fed sideways
         pil_image = ImageOps.exif_transpose(raw_image).convert("RGB")
-        if max(pil_image.size) > 1024:
-            pil_image.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
-            # Normalize high-res camera sensor grain to standard web JPEG (matching ViT training distribution)
+        max_dim = 512 if os.environ.get("LOW_MEMORY_MODE", "").lower() in ("1", "true", "yes") else 1024
+        if max(pil_image.size) > max_dim:
+            pil_image.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
             norm_buf = io.BytesIO()
-            pil_image.save(norm_buf, format="JPEG", quality=90)
+            pil_image.save(norm_buf, format="JPEG", quality=85)
             norm_buf.seek(0)
             pil_image = Image.open(norm_buf).convert("RGB")
 
-        try:
-            face_crops_with_bbox, face_detected = detect_and_crop_faces(
-                pil_image,
-                mtcnn,
-                margin_percent=FACE_MARGIN_PERCENT,
-            )
-        except Exception as exc:
-            print(f"[Face Detection Error] {exc}")
+        if mtcnn is not None:
+            try:
+                face_crops_with_bbox, face_detected = detect_and_crop_faces(
+                    pil_image,
+                    mtcnn,
+                    margin_percent=FACE_MARGIN_PERCENT,
+                )
+            except Exception as exc:
+                print(f"[Face Detection Error] {exc}")
+                face_crops_with_bbox, face_detected = [], False
+        else:
             face_crops_with_bbox, face_detected = [], False
 
         faces_results: List[FaceDetectionResult] = []
