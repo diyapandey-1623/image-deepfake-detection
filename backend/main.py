@@ -5,6 +5,7 @@ FastAPI REST Application for Deepfake Detection & Facial Forensics.
 """
 
 import asyncio
+import gc
 import io
 import os
 import time
@@ -242,6 +243,7 @@ def analyze_image(file: UploadFile = File(...)):
             overall_fake_prob = model.predict(pil_image)["fake_probability"]
 
         verdict = get_verdict(overall_fake_prob)
+        gc.collect()
         heatmap_base64, regional_influence, forensic_rationale = model.generate_heatmap_and_regions(
             primary_target_image,
             verdict=verdict,
