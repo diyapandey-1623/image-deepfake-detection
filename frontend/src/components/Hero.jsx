@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, BookOpen } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import Particles from './Particles'
 import HeroFaceVisual from './HeroFaceVisual'
 import { LiquidButton } from './ui/liquid-button'
@@ -169,9 +169,8 @@ export default function Hero() {
 
               <a
                 href="#how-it-works"
-                className="inline-flex items-center gap-2 text-chalk hover:text-violet font-mono text-xs sm:text-sm font-bold underline decoration-violet decoration-2 underline-offset-8 transition-colors rounded px-1 py-1"
+                className="inline-flex items-center text-chalk hover:text-violet font-mono text-xs sm:text-sm font-bold underline decoration-violet decoration-2 underline-offset-8 transition-colors rounded px-1 py-1"
               >
-                <BookOpen className="w-4 h-4 text-violet" />
                 <span>How It Works</span>
               </a>
             </div>

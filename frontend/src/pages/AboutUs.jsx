@@ -1,22 +1,19 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Cpu, Layers, ShieldCheck, ArrowRight, UserCheck } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { LinkedInIcon, GitHubIcon } from '../components/SocialIcons'
 
 const TECH_STACK = [
   {
     group: 'Frontend & Motion',
-    icon: Layers,
     items: ['React 18 + React Router', 'Vite + Tailwind CSS', 'GSAP + React Bits BounceCards', 'Lucide Icons'],
   },
   {
     group: 'Backend & Persistence',
-    icon: ShieldCheck,
     items: ['FastAPI + Uvicorn', 'SQLite Audit Log (data/scans.db)', 'ReportLab PDF Export', 'Pillow EXIF & ELA'],
   },
   {
     group: 'ML & Explainability',
-    icon: Cpu,
     items: ['PyTorch + Hugging Face ViT', 'MTCNN Face Localization', 'pytorch-grad-cam (5 Regions)', 'OpenCV Heatmap Rendering'],
   },
 ]
@@ -70,16 +67,12 @@ export default function AboutUs() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {TECH_STACK.map((stack) => {
-              const Icon = stack.icon
               return (
                 <div
                   key={stack.group}
                   className="bg-chalk/5 border border-chalk/15 rounded-xl p-6 shadow-panel space-y-4 hover:border-chalk/30 transition-colors"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-violet/15 border border-violet/30 text-violet flex items-center justify-center">
-                      <Icon className="w-5 h-5 stroke-[2]" />
-                    </div>
+                  <div>
                     <h3 className="font-heading font-bold text-lg text-chalk">
                       {stack.group}
                     </h3>
@@ -101,9 +94,8 @@ export default function AboutUs() {
         <section className="bg-chalk/5 border border-chalk/15 rounded-xl p-6 sm:p-8 shadow-panel">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-chalk/70 mb-2">
-                <UserCheck className="w-4 h-4 stroke-[2] text-violet" />
-                <span>03 · Creator &amp; Source</span>
+              <div className="font-mono text-xs font-bold text-chalk/70 mb-2">
+                03 · Creator &amp; Source
               </div>
               <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-chalk tracking-tight">
                 Open-source research &amp; engineering

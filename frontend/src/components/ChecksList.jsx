@@ -1,5 +1,4 @@
 import React from 'react'
-import { UploadCloud, ScanFace, Cpu, Eye, Scale } from 'lucide-react'
 import FoldText from './FoldText'
 
 export default function ChecksList() {
@@ -9,28 +8,24 @@ export default function ChecksList() {
       title: 'Upload & Normalize',
       desc: 'Accepts JPG, PNG, or WEBP up to 10 MB and rotates EXIF orientation before resizing > 1024 px uploads.',
       tag: 'INPUT',
-      icon: UploadCloud,
     },
     {
       step: '02',
       title: 'Locate & Crop Face',
       desc: 'MTCNN detects human faces and crops with a +20% margin when the largest face fills <= 55% of the frame.',
       tag: 'MTCNN',
-      icon: ScanFace,
     },
     {
       step: '03',
       title: 'Classify & Audit',
       desc: 'Vision Transformer scores 224x224 pixels alongside EXIF metadata checks and Error Level Analysis (ELA q=90).',
       tag: 'VIT + ELA',
-      icon: Cpu,
     },
     {
       step: '04',
       title: 'Explain Focus',
       desc: 'Grad-CAM projects 14x14 ViT patch attention onto 5 facial zones and saves the report in SQLite for PDF export.',
       tag: 'GRAD-CAM',
-      icon: Eye,
     },
   ]
 
@@ -72,7 +67,6 @@ export default function ChecksList() {
         {/* Four Checks Cards (No harsh dividers) */}
         <div className="space-y-3">
           {steps.map((item) => {
-            const IconComponent = item.icon
             return (
               <div
                 key={item.step}
@@ -83,9 +77,6 @@ export default function ChecksList() {
                     <span className="font-mono text-sm font-bold text-violet w-7 shrink-0">
                       {item.step}
                     </span>
-                    <div className="w-10 h-10 border border-chalk/20 bg-chalk/10 flex items-center justify-center shrink-0 rounded-lg">
-                      <IconComponent className="w-5 h-5 text-chalk stroke-[2]" />
-                    </div>
                     <h3 className="font-heading font-bold text-lg sm:text-xl text-chalk tracking-tight">
                       {item.title}
                     </h3>
@@ -194,10 +185,7 @@ export default function ChecksList() {
         {/* What the score means */}
         <div className="max-w-3xl mx-auto">
           <div className="bg-chalk/5 border border-chalk/15 rounded-xl p-6 shadow-panel space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-violet/15 border border-violet/30 text-violet flex items-center justify-center">
-                <Scale className="w-5 h-5 stroke-[2]" />
-              </div>
+            <div>
               <h3 className="font-heading font-bold text-xl text-chalk">
                 What the score means
               </h3>

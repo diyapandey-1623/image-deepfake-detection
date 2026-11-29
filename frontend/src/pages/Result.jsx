@@ -65,9 +65,6 @@ export default function Result() {
   if (error || !result) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center text-chalk">
-        <div className="w-10 h-10 rounded-lg bg-chalk/10 border border-chalk/20 text-chalk flex items-center justify-center mx-auto mb-3">
-          <AlertCircle className="w-5 h-5 stroke-[2]" />
-        </div>
         <h3 className="font-heading font-bold text-base text-chalk mb-1">Report not found</h3>
         <p className="text-xs font-mono text-chalk/70 mb-5 leading-relaxed">
           {error || "Unable to locate this scan result."}
