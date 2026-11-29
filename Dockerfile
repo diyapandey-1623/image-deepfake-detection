@@ -9,7 +9,7 @@ RUN npm run build
 # Stage 2: Pre-convert model to sharded fp16 (build-time only)
 FROM python:3.11-slim AS model-convert
 RUN pip install --no-cache-dir torch --extra-index-url https://download.pytorch.org/whl/cpu && \
-    pip install --no-cache-dir transformers safetensors
+    pip install --no-cache-dir transformers safetensors pillow
 COPY scripts/convert_model.py /convert_model.py
 RUN python /convert_model.py
 
